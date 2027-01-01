@@ -1,0 +1,1666 @@
+diff --git a/jarvis-studio-gui/src-tauri/tauri-plugin-phone/android/src/main/java/GestureCameraService.kt b/jarvis-studio-gui/src-tauri/tauri-plugin-phone/android/src/main/java/GestureCameraService.kt
+index 7d34d8a..ea77184 100644
+--- a/jarvis-studio-gui/src-tauri/tauri-plugin-phone/android/src/main/java/GestureCameraService.kt
++++ b/jarvis-studio-gui/src-tauri/tauri-plugin-phone/android/src/main/java/GestureCameraService.kt
+@@ -68,7 +68,7 @@ class GestureCameraService : LifecycleService() {
+         val seq: Int = 0,
+         val gesture: String = "UNKNOWN",
+         val detectedAt: Long = 0,
+-        val summary: String = "Camera is off.",
++        val summary: String = "La cámara está apagada.",
+         /** True while the camera is simply off and [summary] has nothing to report. */
+         val idle: Boolean = true,
+         val frameSeq: Int = 0,
+@@ -146,7 +146,7 @@ class GestureCameraService : LifecycleService() {
+     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+         super.onStartCommand(intent, flags, startId)
+         if (intent?.action != ACTION_START) {
+-            finish("Camera is off.", idle = true)
++            finish("La cámara está apagada.", idle = true)
+             return START_NOT_STICKY
+         }
+         if (started || closing) return START_NOT_STICKY
+@@ -635,7 +635,7 @@ class GestureCameraService : LifecycleService() {
+         photoDone = null
+         main.removeCallbacksAndMessages(null)
+         if (state.running || state.starting) {
+-            state = state.copy(running = false, starting = false, summary = "Camera is off.", idle = true)
++            state = state.copy(running = false, starting = false, summary = "La cámara está apagada.", idle = true)
+         }
+         try { unregisterReceiver(screenOff) } catch (_: Exception) { }
+         analysis?.clearAnalyzer()
+diff --git a/jarvis-studio-gui/src/brain/platform/gestures.ts b/jarvis-studio-gui/src/brain/platform/gestures.ts
+index 6ac8fb7..9628705 100644
+--- a/jarvis-studio-gui/src/brain/platform/gestures.ts
++++ b/jarvis-studio-gui/src/brain/platform/gestures.ts
+@@ -22,7 +22,7 @@ export const CAMERA_OFF: GestureState = {
+   seq: 0,
+   gesture: "UNKNOWN",
+   detectedAt: 0,
+-  summary: "Camera is off.",
++  summary: "La cámara está apagada.",
+   idle: true,
+ };
+ 
+diff --git a/jarvis-studio-gui/src/components/customerReview.test.jsx b/jarvis-studio-gui/src/components/customerReview.test.jsx
+index 4831769..e56f02e 100644
+--- a/jarvis-studio-gui/src/components/customerReview.test.jsx
++++ b/jarvis-studio-gui/src/components/customerReview.test.jsx
+@@ -43,7 +43,7 @@ function controls(mode = "reading") {
+       reader: "Page one.\n\nPage two.",
+       steps: "Boil water\nPour tea",
+     },
+-    status: { running: false, starting: false, summary: "Camera is off.", idle: true },
++    status: { running: false, starting: false, summary: "La cámara está apagada.", idle: true },
+     camera: {},
+     supported: false,
+     page: 0,
+@@ -235,14 +235,14 @@ it("skips the tour without replacing existing shortcut preferences", async () =>
+ it("keeps reading and the camera switch together, with preferences behind Settings", async () => {
+   const value = controls();
+   const view = await render(<GesturePanel controls={value} workspace />);
+-  expect(view.root.findAllByProps({ "aria-label": "Read" })).toHaveLength(1);
+-  expect(button(view.root, "Hands-free")).toBeDefined();
++  expect(view.root.findAllByProps({ "aria-label": "Leer" })).toHaveLength(1);
++  expect(button(view.root, "Manos libres")).toBeDefined();
+   expect(view.root.findAllByProps({ role: "tab" })).toHaveLength(0);
+-  await act(async () => button(view.root, "Gesture settings").props.onClick());
+-  expect(button(view.root, "Use Balanced response")).toBeDefined();
++  await act(async () => button(view.root, "Ajustes de gestos").props.onClick());
++  expect(button(view.root, "Usar respuesta Equilibrado")).toBeDefined();
+   expect(value.act).not.toHaveBeenCalled();
+-  await act(async () => button(view.root, "Back").props.onClick());
+-  expect(view.root.findAllByProps({ "aria-label": "Read" })).toHaveLength(1);
++  await act(async () => button(view.root, "Volver").props.onClick());
++  expect(view.root.findAllByProps({ "aria-label": "Leer" })).toHaveLength(1);
+   await act(async () => view.unmount());
+ });
+ 
+diff --git a/jarvis-studio-gui/src/gestures/ActivityView.jsx b/jarvis-studio-gui/src/gestures/ActivityView.jsx
+index 84086c6..e8a5ce5 100644
+--- a/jarvis-studio-gui/src/gestures/ActivityView.jsx
++++ b/jarvis-studio-gui/src/gestures/ActivityView.jsx
+@@ -8,7 +8,7 @@ export function TimerCards({ timers, showFeedback = true }) {
+   const [notice, setNotice] = useState("");
+   if (!timers) return null;
+   return (
+-    <section className="activity-timers" aria-label="Activity timers">
++    <section className="activity-timers" aria-label="Temporizadores">
+       {timers.timers.map((timer) => {
+         const elapsed = timer.deadline <= timers.now;
+         const finished = timer.state === "finished" || (timer.state === "running" && elapsed);
+@@ -21,10 +21,10 @@ export function TimerCards({ timers, showFeedback = true }) {
+               {running
+                 ? `${timer.external ? "Estimated " : ""}${timeLeft(timer.deadline, timers.now)}`
+                 : timer.state === "cancelled"
+-                  ? "Cancelled"
++                  ? "Cancelado"
+                   : timer.external
+                     ? "Expected duration elapsed — check Clock"
+-                    : "Timer finished"}
++                    : "Temporizador terminado"}
+             </strong>
+             {running && !timer.external && (
+               <button
+@@ -41,7 +41,7 @@ export function TimerCards({ timers, showFeedback = true }) {
+                 onClick={async () => {
+                   try {
+                     const r = await timers.manage();
+-                    setNotice(r?.summary || "Could not open Clock.");
++                    setNotice(r?.summary || "No se pudo abrir Reloj.");
+                   } catch (e) {
+                     setNotice(e.message || String(e));
+                   }
+@@ -52,7 +52,7 @@ export function TimerCards({ timers, showFeedback = true }) {
+             )}
+             {!running && (
+               <button type="button" onClick={() => timers.dismiss(timer.id)}>
+-                {timer.external ? "Hide timer estimate" : "Dismiss timer"}
++                {timer.external ? "Ocultar temporizador estimado" : "Cerrar temporizador"}
+               </button>
+             )}
+             {timer.external && (
+@@ -127,9 +127,9 @@ export default function ActivityView({ controls, compact = false }) {
+   return (
+     <>
+       {config.mode === "reading" && (
+-        <section aria-label="Read" className="activity-content">
++        <section aria-label="Leer" className="activity-content">
+           {!compact && (
+-            <SourceEditor empty={!config.reader} title={config.reader ? "Edit text" : "Paste text"}>
++            <SourceEditor empty={!config.reader} title={config.reader ? "Editar texto" : "Pegar texto"}>
+               <button
+                 type="button"
+                 disabled={!controls.latestReply}
+@@ -161,8 +161,8 @@ export default function ActivityView({ controls, compact = false }) {
+             </button>
+           </div>
+           {bookmarksOpen && (
+-            <div className="activity-bookmarks" aria-label="Bookmarks">
+-              {!bookmarks.length && <p>No bookmarks for this text yet.</p>}
++            <div className="activity-bookmarks" aria-label="Marcadores">
++              {!bookmarks.length && <p>Aún no hay marcadores para este texto.</p>}
+               {bookmarks.map((bookmark) => (
+                 <div key={bookmark.at} className="activity-bookmark">
+                   <button
+@@ -201,15 +201,15 @@ export default function ActivityView({ controls, compact = false }) {
+             tabIndex={0}
+             aria-label={`Reading page ${pages.length ? page + 1 : 0}`}
+           >
+-            {pages[page] || "No text yet"}
++            {pages[page] || "Aún no hay texto"}
+           </div>
+           <QuickControls controls={controls} />
+         </section>
+       )}
+       {config.mode === "cooking" && (
+-        <section className="activity-content" aria-label="Steps">
++        <section className="activity-content" aria-label="Pasos">
+           {!compact && (
+-            <SourceEditor empty={!config.steps} title={config.steps ? "Edit steps" : "Add steps"}>
++            <SourceEditor empty={!config.steps} title={config.steps ? "Editar pasos" : "Agregar pasos"}>
+               <label>
+                 Steps
+                 <textarea
+@@ -225,7 +225,7 @@ export default function ActivityView({ controls, compact = false }) {
+             Paso {steps.length ? step + 1 : 0} of {steps.length}
+           </p>
+           <div className="gesture-workspace__text activity-page" tabIndex={0}>
+-            {steps[step] || "No steps yet"}
++            {steps[step] || "Aún no hay pasos"}
+           </div>
+           <QuickControls controls={controls} />
+           <div className="task-timer">
+@@ -236,7 +236,7 @@ export default function ActivityView({ controls, compact = false }) {
+                 min={0.1}
+                 max={1440}
+                 step={0.5}
+-                aria-label="Timer minutes"
++                aria-label="Minutos del temporizador"
+                 value={config.timerSeconds / 60}
+                 onChange={(e) =>
+                   controls.changeConfig({
+@@ -267,13 +267,13 @@ export default function ActivityView({ controls, compact = false }) {
+         </section>
+       )}
+       {config.mode === "media" && (
+-        <section className="activity-bar" aria-label="Music controls">
++        <section className="activity-bar" aria-label="Controles de música">
+           {[
+-            ["media.previous", "Previous track"],
+-            ["media.toggle", "Play / pause"],
+-            ["media.next", "Next track"],
+-            ["media.down", "Volume down"],
+-            ["media.up", "Volume up"],
++            ["media.previous", "Pista anterior"],
++            ["media.toggle", "Reproducir / pausar"],
++            ["media.next", "Pista siguiente"],
++            ["media.down", "Bajar volumen"],
++            ["media.up", "Subir volumen"],
+           ].map(([action, label]) => (
+             <button type="button" key={action} onClick={() => controls.act(action)}>
+               {label}
+@@ -282,8 +282,8 @@ export default function ActivityView({ controls, compact = false }) {
+         </section>
+       )}
+       {config.mode === "phone" && (
+-        <section className="activity-content" aria-label="Phone controls">
+-          <p>Control sound, flashlight and brightness. Keep JARVIS visible for hand gestures.</p>
++        <section className="activity-content" aria-label="Controles del teléfono">
++          <p>Controla sonido, linterna y brillo. Deja JARVIS visible para usar gestos.</p>
+           <QuickControls controls={controls} />
+         </section>
+       )}
+diff --git a/jarvis-studio-gui/src/gestures/GestureActionEditor.jsx b/jarvis-studio-gui/src/gestures/GestureActionEditor.jsx
+index db8f448..3ae63b5 100644
+--- a/jarvis-studio-gui/src/gestures/GestureActionEditor.jsx
++++ b/jarvis-studio-gui/src/gestures/GestureActionEditor.jsx
+@@ -31,7 +31,7 @@ export default function GestureActionEditor({ pose, controls, onClose, resume })
+   return (
+     <section
+       className="gesture-editor"
+-      aria-label={`Change action for ${poseLabel(pose, cfg)}`}
++      aria-label={`Cambiar acción de ${poseLabel(pose, cfg)}`}
+       tabIndex={-1}
+       ref={root}
+       onKeyDown={(e) => {
+@@ -46,11 +46,11 @@ export default function GestureActionEditor({ pose, controls, onClose, resume })
+         <div>
+           <h4>{poseLabel(pose, cfg)}</h4>
+         </div>
+-        <button type="button" aria-label="Cancel editing" onClick={close}>
++        <button type="button" aria-label="Cancelar edición" onClick={close}>
+           <Icon name="close" />
+         </button>
+       </div>
+-      <div className="gesture-action-options" role="group" aria-label="Suggested actions">
++      <div className="gesture-action-options" role="group" aria-label="Acciones sugeridas">
+         {actions.map((action) => (
+           <button
+             type="button"
+@@ -69,7 +69,7 @@ export default function GestureActionEditor({ pose, controls, onClose, resume })
+         aria-expanded={more}
+         onClick={() => setMore(!more)}
+       >
+-        More actions
++        Más acciones
+         <Icon name={more ? "chevUp" : "chevDown"} size={14} />
+       </button>
+       {more && (
+@@ -77,8 +77,8 @@ export default function GestureActionEditor({ pose, controls, onClose, resume })
+           <input
+             autoFocus
+             type="search"
+-            aria-label="Search actions"
+-            placeholder="Find an action…"
++            aria-label="Buscar acciones"
++            placeholder="Busca una acción…"
+             value={query}
+             onChange={(e) => setQuery(e.target.value)}
+           />
+@@ -107,7 +107,7 @@ export default function GestureActionEditor({ pose, controls, onClose, resume })
+           Cancelar
+         </button>
+         <button type="button" className="gesture-primary" onClick={save}>
+-          Save action
++          Guardar acción
+           <Icon name="check" size={16} />
+         </button>
+       </div>
+diff --git a/jarvis-studio-gui/src/gestures/GesturePanel.jsx b/jarvis-studio-gui/src/gestures/GesturePanel.jsx
+index 5418c95..4c9ff64 100644
+--- a/jarvis-studio-gui/src/gestures/GesturePanel.jsx
++++ b/jarvis-studio-gui/src/gestures/GesturePanel.jsx
+@@ -11,6 +11,8 @@ import "./hands-free.css";
+ 
+ const SHORTCUTS = ["voice", "media", "reading", "cooking", "photo", "phone"];
+ 
++const STATE_ES = { Starting: "Iniciando", Off: "Apagado", Testing: "Prueba", Paused: "En pausa", On: "Activo" };
++
+ export default function GesturePanel({ controls, routines = [] }) {
+   const [settings, setSettings] = useState(false);
+   const [choosingActivity, setChoosingActivity] = useState(true);
+@@ -48,23 +50,23 @@ export default function GesturePanel({ controls, routines = [] }) {
+   const activity = ACTIVITIES[config.mode];
+   const cameraHint =
+     state === "Starting"
+-      ? "Connecting camera · tap to cancel"
++      ? "Conectando cámara · toca para cancelar"
+       : state === "Off"
+         ? controls.supported
+-          ? "Turn on to use hand gestures"
+-          : "Camera unavailable in this preview"
++          ? "Activa para usar gestos con las manos"
++          : "Cámara no disponible en esta vista"
+         : state === "Testing"
+-          ? "Practice only · actions are off"
++          ? "Solo práctica · sin acciones"
+           : state === "Paused"
+-            ? "Camera on · actions paused"
+-            : "Camera on · ready for your gestures";
++            ? "Cámara encendida · acciones en pausa"
++            : "Cámara encendida · lista para tus gestos";
+   return (
+-    <section className="task-panel" aria-label="Gesture controls">
++    <section className="task-panel" aria-label="Controles por gestos">
+       <div className="task-toolbar">
+         <button
+           type="button"
+           role="switch"
+-          aria-label="Hands-free"
++          aria-label="Manos libres"
+           aria-checked={active}
+           className="task-camera-switch"
+           data-state={state}
+@@ -76,9 +78,9 @@ export default function GesturePanel({ controls, routines = [] }) {
+             <Icon name="hand" size={27} />
+           </span>
+           <span className="task-camera-copy">
+-            <span className="task-camera-label">GESTURE CAMERA</span>
++            <span className="task-camera-label">CÁMARA DE GESTOS</span>
+             <strong>
+-              Hands-free <span className="task-camera-state">{state}</span>
++              Manos libres <span className="task-camera-state">{STATE_ES[state]}</span>
+             </strong>
+             <span id={cameraHintId}>{cameraHint}</span>
+           </span>
+@@ -88,12 +90,12 @@ export default function GesturePanel({ controls, routines = [] }) {
+         </button>
+       </div>
+ 
+-      <section className="task-activity-picker" aria-label="Choose an activity">
++      <section className="task-activity-picker" aria-label="Elige una actividad">
+         <div className="task-section-heading">
+           <button
+             type="button"
+             className="task-activity-toggle"
+-            aria-label="Change activity"
++            aria-label="Cambiar actividad"
+             aria-expanded={choosingActivity && !settings}
+             onClick={() => {
+               setSettings(false);
+@@ -101,19 +103,19 @@ export default function GesturePanel({ controls, routines = [] }) {
+             }}
+           >
+             {choosingActivity && !settings ? (
+-              <span className="task-section-index">01 / CHOOSE AN ACTIVITY</span>
++              <span className="task-section-index">01 / ELIGE UNA ACTIVIDAD</span>
+             ) : (
+               <>
+                 <Icon name={activity.icon} size={19} />
+                 <span>{activity.name}</span>
+-                <small>Change</small>
++                <small>Cambiar</small>
+               </>
+             )}
+           </button>
+           <label className="task-picker">
+             <span className="sr-only">Activity</span>
+             <select
+-              aria-label="Activity"
++              aria-label="Actividad"
+               value={config.mode}
+               disabled={controls.calibrating || controls.busy}
+               onChange={(event) => chooseTask(event.target.value)}
+@@ -123,7 +125,7 @@ export default function GesturePanel({ controls, routines = [] }) {
+                   {ACTIVITIES[mode].name}
+                 </option>
+               ))}
+-              <optgroup label="Devices">
++              <optgroup label="Equipos">
+                 {DEVICE_TASKS.map((mode) => (
+                   <option key={mode} value={mode}>
+                     {ACTIVITIES[mode].name}
+@@ -135,17 +137,17 @@ export default function GesturePanel({ controls, routines = [] }) {
+               )}
+             </select>
+             <span className="task-picker-caption" aria-hidden="true">
+-              All activities <Icon name="chevDown" size={13} />
++              Todas <Icon name="chevDown" size={13} />
+             </span>
+           </label>
+         </div>
+         {choosingActivity && !settings && (
+-          <div className="task-shortcuts" role="group" aria-label="Quick activities">
++          <div className="task-shortcuts" role="group" aria-label="Actividades rápidas">
+             {SHORTCUTS.map((mode) => (
+               <button
+                 type="button"
+                 key={mode}
+-                aria-label={`${ACTIVITIES[mode].name} activity`}
++                aria-label={`Actividad ${ACTIVITIES[mode].name}`}
+                 aria-pressed={config.mode === mode}
+                 disabled={controls.calibrating || controls.busy}
+                 onClick={() => chooseTask(mode)}
+@@ -162,8 +164,8 @@ export default function GesturePanel({ controls, routines = [] }) {
+       ) : (
+         <>
+           <div className="task-current-activity">
+-            <span className="task-section-index">02 / CONTROLS</span>
+-            <h3>{activity.name === "Read" ? "Reading" : activity.name} controls</h3>
++            <span className="task-section-index">02 / CONTROLES</span>
++            <h3>Controles: {config.mode === "reading" ? "Lectura" : activity.name}</h3>
+             <p>{activity.description}</p>
+           </div>
+           {config.mode === "photo" && (
+@@ -187,7 +189,7 @@ export default function GesturePanel({ controls, routines = [] }) {
+           <SessionFeedback controls={controls} />
+           {controls.blocked && (
+             <p className="task-state" role="status">
+-              Waiting for your response
++              Esperando tu respuesta
+             </p>
+           )}
+           <footer className="task-footer">
+@@ -195,9 +197,9 @@ export default function GesturePanel({ controls, routines = [] }) {
+               type="button"
+               className="task-settings-button"
+               onClick={openSettings}
+-              aria-label="Gesture settings"
++              aria-label="Ajustes de gestos"
+             >
+-              <Icon name="settings" size={18} /> Gesture settings
++              <Icon name="settings" size={18} /> Ajustes de gestos
+             </button>
+             {active && (
+               <>
+@@ -207,7 +209,7 @@ export default function GesturePanel({ controls, routines = [] }) {
+                   disabled={controls.busy || controls.blocked}
+                 >
+                   <Icon name={controls.paused ? "play" : "eyeOff"} size={17} />
+-                  {controls.paused ? "Resume" : "Pause"}
++                  {controls.paused ? "Reanudar" : "Pausar"}
+                 </button>
+                 <button
+                   type="button"
+@@ -222,7 +224,7 @@ export default function GesturePanel({ controls, routines = [] }) {
+             )}
+           </footer>
+           <p className="task-local-note">
+-            <Icon name="shield" size={13} /> Gesture recognition stays on your device
++            <Icon name="shield" size={13} /> El reconocimiento de gestos se hace en tu equipo
+           </p>
+         </>
+       )}
+diff --git a/jarvis-studio-gui/src/gestures/GesturePanel.test.jsx b/jarvis-studio-gui/src/gestures/GesturePanel.test.jsx
+index 299ff79..2166111 100644
+--- a/jarvis-studio-gui/src/gestures/GesturePanel.test.jsx
++++ b/jarvis-studio-gui/src/gestures/GesturePanel.test.jsx
+@@ -11,7 +11,7 @@ const button = (root, name) =>
+   root.findAllByType("button").find((node) => (node.props["aria-label"] || text(node)) === name);
+ const valueFor = (mode = "media", extra = {}) => ({
+   config: { ...defaults(), mode },
+-  status: { running: false, starting: false, summary: "Camera is off.", idle: true },
++  status: { running: false, starting: false, summary: "La cámara está apagada.", idle: true },
+   camera: {},
+   supported: true,
+   busy: false,
+@@ -49,19 +49,19 @@ describe("daily task controls", () => {
+   it("switches activities from a shortcut and locks shortcuts during camera startup", async () => {
+     const value = valueFor("voice");
+     const view = await render(<GesturePanel controls={value} />);
+-    await act(async () => button(view.root, "Music activity").props.onClick());
++    await act(async () => button(view.root, "Actividad Música").props.onClick());
+     expect(value.switchMode).toHaveBeenCalledWith("media");
+     expect(value.start).not.toHaveBeenCalled();
+     expect(value.act).not.toHaveBeenCalled();
+-    expect(button(view.root, "Change activity").props["aria-expanded"]).toBe(false);
+-    await act(async () => button(view.root, "Change activity").props.onClick());
+-    expect(button(view.root, "Change activity").props["aria-expanded"]).toBe(true);
++    expect(button(view.root, "Cambiar actividad").props["aria-expanded"]).toBe(false);
++    await act(async () => button(view.root, "Cambiar actividad").props.onClick());
++    expect(button(view.root, "Cambiar actividad").props["aria-expanded"]).toBe(true);
+     await act(async () =>
+       view.update(<GesturePanel controls={{ ...value, busy: true, status: { starting: true } }} />),
+     );
+-    expect(button(view.root, "Music activity").props.disabled).toBe(true);
+-    expect(button(view.root, "Hands-free").props.disabled).toBeFalsy();
+-    await act(async () => button(view.root, "Hands-free").props.onClick());
++    expect(button(view.root, "Actividad Música").props.disabled).toBe(true);
++    expect(button(view.root, "Manos libres").props.disabled).toBeFalsy();
++    await act(async () => button(view.root, "Manos libres").props.onClick());
+     expect(value.stop).toHaveBeenCalledOnce();
+     await act(async () => view.unmount());
+   });
+@@ -71,7 +71,7 @@ describe("daily task controls", () => {
+     const view = await render(<GesturePanel controls={value} />);
+     expect(view.root.findAllByProps({ role: "tab" })).toHaveLength(0);
+     expect(text(view.root)).not.toMatch(/Set up, learn|Guide|Learn|Tune|Hold .*seconds/);
+-    const toggle = button(view.root, "Hands-free");
++    const toggle = button(view.root, "Manos libres");
+     expect(toggle.props["aria-checked"]).toBe(false);
+     await act(async () => toggle.props.onClick());
+     expect(value.setPractice).toHaveBeenCalledWith(false);
+@@ -85,7 +85,7 @@ describe("daily task controls", () => {
+   it("stops an unresolved startup even while the camera control is busy", async () => {
+     const value = valueFor("voice", { status: { starting: true }, busy: true });
+     const view = await render(<GesturePanel controls={value} />);
+-    const toggle = button(view.root, "Hands-free");
++    const toggle = button(view.root, "Manos libres");
+     expect(toggle.props.disabled).toBeFalsy();
+     await act(async () => toggle.props.onClick());
+     expect(value.stop).toHaveBeenCalledOnce();
+@@ -99,12 +99,12 @@ describe("daily task controls", () => {
+     });
+     const view = await render(<GesturePanel controls={value} />);
+     expect(view.root.findByProps({ "aria-label": "Reading page 1" }).children).toEqual(["First."]);
+-    expect(button(view.root, "Previous page").props.disabled).toBe(true);
+-    await act(async () => button(view.root, "Next page").props.onClick());
++    expect(button(view.root, "Página anterior").props.disabled).toBe(true);
++    await act(async () => button(view.root, "Página siguiente").props.onClick());
+     expect(value.act).toHaveBeenCalledWith("reader.next");
+     await act(async () =>
+       view.root
+-        .findByProps({ "aria-label": "Activity" })
++        .findByProps({ "aria-label": "Actividad" })
+         .props.onChange({ target: { value: "cooking" } }),
+     );
+     expect(value.switchMode).toHaveBeenCalledWith("cooking");
+@@ -123,7 +123,7 @@ describe("daily task controls", () => {
+       recognition: { pose: "LOVE", phase: "recognized", progress: 1 },
+     });
+     const view = await render(
+-      <ActionButton controls={value} action="media.next" label="Next" icon="arrowRight" />,
++      <ActionButton controls={value} action="media.next" label="Siguiente" icon="arrowRight" />,
+     );
+     expect(view.root.findByType("button").props["data-state"]).toBeUndefined();
+     expect(view.root.findByType("button").props.style["--gesture-progress"]).toBe("100%");
+@@ -132,7 +132,7 @@ describe("daily task controls", () => {
+         <ActionButton
+           controls={{ ...value, history: [{ action: "media.next", state: "failed" }] }}
+           action="media.next"
+-          label="Next"
++          label="Siguiente"
+           icon="arrowRight"
+         />,
+       ),
+@@ -145,9 +145,9 @@ describe("daily task controls", () => {
+     for (const paused of [false, true]) {
+       const value = valueFor("media", { status: { running: true }, paused });
+       const view = await render(<GesturePanel controls={value} />);
+-      await act(async () => button(view.root, "Gesture settings").props.onClick());
++      await act(async () => button(view.root, "Ajustes de gestos").props.onClick());
+       if (!paused) expect(value.setPaused).toHaveBeenCalledWith(true);
+-      await act(async () => button(view.root, "Back").props.onClick());
++      await act(async () => button(view.root, "Volver").props.onClick());
+       expect(value.setPaused).toHaveBeenLastCalledWith(paused);
+       expect(value.stop).not.toHaveBeenCalled();
+       await act(async () => view.unmount());
+@@ -159,7 +159,7 @@ describe("optional gesture settings", () => {
+   it("starts an action-free test with its target selected before opening the camera", async () => {
+     const value = valueFor("voice");
+     const view = await render(<GesturePreferences controls={value} onDone={vi.fn()} />);
+-    await act(async () => button(view.root, "Test Peace sign").props.onClick());
++    await act(async () => button(view.root, "Probar Señal de paz").props.onClick());
+     expect(value.setPractice).toHaveBeenCalledWith(true);
+     expect(value.setPracticeTarget).toHaveBeenCalledWith("PEACE");
+     expect(value.setPractice.mock.invocationCallOrder[0]).toBeLessThan(
+@@ -185,10 +185,10 @@ describe("optional gesture settings", () => {
+   it("edits one saved mapping and leaves other modes and shortcuts intact", async () => {
+     const value = valueFor();
+     const view = await render(<GesturePreferences controls={value} onDone={vi.fn()} />);
+-    await act(async () => button(view.root, "Change Open palm").props.onClick());
+-    expect(button(view.root, "TV: next")).toBeUndefined();
+-    await act(async () => button(view.root, "Next track").props.onClick());
+-    await act(async () => button(view.root, "Save action").props.onClick());
++    await act(async () => button(view.root, "Cambiar Palma abierta").props.onClick());
++    expect(button(view.root, "TV: siguiente")).toBeUndefined();
++    await act(async () => button(view.root, "Pista siguiente").props.onClick());
++    await act(async () => button(view.root, "Guardar acción").props.onClick());
+     const patch = value.changeConfig.mock.calls[0][0](value.config);
+     expect(patch.bindings.media.OPEN_PALM).toBe("media.next");
+     expect(patch.bindings.voice).toEqual(value.config.bindings.voice);
+@@ -199,16 +199,16 @@ describe("optional gesture settings", () => {
+   it("searches additional allowlisted actions without filling the initial editor", async () => {
+     const value = valueFor("voice");
+     const view = await render(<GesturePreferences controls={value} onDone={vi.fn()} />);
+-    await act(async () => button(view.root, "Change Peace sign").props.onClick());
+-    expect(button(view.root, "Mute microphone")).toBeUndefined();
+-    await act(async () => button(view.root, "More actions").props.onClick());
++    await act(async () => button(view.root, "Cambiar Señal de paz").props.onClick());
++    expect(button(view.root, "Silenciar micrófono")).toBeUndefined();
++    await act(async () => button(view.root, "Más acciones").props.onClick());
+     await act(async () =>
+       view.root
+-        .findByProps({ "aria-label": "Search actions" })
+-        .props.onChange({ target: { value: "microphone" } }),
++        .findByProps({ "aria-label": "Buscar acciones" })
++        .props.onChange({ target: { value: "micrófono" } }),
+     );
+-    await act(async () => button(view.root, "Mute microphone").props.onClick());
+-    await act(async () => button(view.root, "Save action").props.onClick());
++    await act(async () => button(view.root, "Silenciar micrófono").props.onClick());
++    await act(async () => button(view.root, "Guardar acción").props.onClick());
+     expect(value.changeConfig.mock.calls[0][0](value.config).bindings.voice.PEACE).toBe("mic.mute");
+     await act(async () => view.unmount());
+   });
+@@ -216,13 +216,13 @@ describe("optional gesture settings", () => {
+   it("locks timing while the camera is active and applies a whole response preset when stopped", async () => {
+     const value = valueFor("voice", { status: { running: true } });
+     const view = await render(<GesturePreferences controls={value} onDone={vi.fn()} />);
+-    expect(button(view.root, "Use Balanced response").props.disabled).toBe(true);
++    expect(button(view.root, "Usar respuesta Equilibrado").props.disabled).toBe(true);
+     await act(async () =>
+       view.update(
+         <GesturePreferences controls={{ ...value, status: { running: false } }} onDone={vi.fn()} />,
+       ),
+     );
+-    await act(async () => button(view.root, "Use Deliberate response").props.onClick());
++    await act(async () => button(view.root, "Usar respuesta Pausado").props.onClick());
+     expect(value.changeConfig).toHaveBeenCalledWith({
+       holdMs: 1000,
+       releaseMs: 500,
+@@ -236,15 +236,15 @@ describe("optional gesture settings", () => {
+     const view = await render(<GesturePreferences controls={value} onDone={vi.fn()} />);
+     await act(async () =>
+       view.root
+-        .findByProps({ "aria-label": "Pose name" })
++        .findByProps({ "aria-label": "Nombre de la pose" })
+         .props.onChange({ target: { value: "Comfortable" } }),
+     );
+     await act(async () =>
+       view.root
+-        .findByProps({ "aria-label": "Custom pose action" })
++        .findByProps({ "aria-label": "Acción de la pose propia" })
+         .props.onChange({ target: { value: "phone.dim" } }),
+     );
+-    await act(async () => button(view.root, "Capture pose").props.onClick());
++    await act(async () => button(view.root, "Capturar pose").props.onClick());
+     expect(value.calibrate).toHaveBeenCalledWith("Comfortable", "phone.dim");
+     await act(async () =>
+       view.update(
+@@ -254,7 +254,7 @@ describe("optional gesture settings", () => {
+         />,
+       ),
+     );
+-    expect(view.root.findByProps({ "aria-label": "Pose capture progress" }).props.value).toBe(4);
++    expect(view.root.findByProps({ "aria-label": "Progreso de captura" }).props.value).toBe(4);
+     await act(async () => view.unmount());
+     expect(value.cancelCalibration).toHaveBeenCalledOnce();
+   });
+@@ -263,15 +263,15 @@ describe("optional gesture settings", () => {
+ it("dismisses an unfinished mapping edit before switching tasks", async () => {
+   const value = valueFor("media", { status: { running: true } });
+   const view = await render(<GesturePanel controls={value} />);
+-  await act(async () => button(view.root, "Gesture settings").props.onClick());
+-  await act(async () => button(view.root, "Change Open palm").props.onClick());
++  await act(async () => button(view.root, "Ajustes de gestos").props.onClick());
++  await act(async () => button(view.root, "Cambiar Palma abierta").props.onClick());
+   await act(async () =>
+     view.root
+-      .findByProps({ "aria-label": "Activity" })
++      .findByProps({ "aria-label": "Actividad" })
+       .props.onChange({ target: { value: "photo" } }),
+   );
+   expect(value.switchMode).toHaveBeenCalledWith("photo");
+-  expect(view.root.findAllByProps({ "aria-label": "Change action for Open palm" })).toHaveLength(0);
++  expect(view.root.findAllByProps({ "aria-label": "Cambiar acción de Palma abierta" })).toHaveLength(0);
+   expect(value.changeConfig).not.toHaveBeenCalled();
+   expect(value.setPaused).toHaveBeenLastCalledWith(false);
+   await act(async () => view.unmount());
+diff --git a/jarvis-studio-gui/src/gestures/GesturePreferences.jsx b/jarvis-studio-gui/src/gestures/GesturePreferences.jsx
+index f62c2f1..a8d72f8 100644
+--- a/jarvis-studio-gui/src/gestures/GesturePreferences.jsx
++++ b/jarvis-studio-gui/src/gestures/GesturePreferences.jsx
+@@ -50,26 +50,26 @@ export default function GesturePreferences({ controls, onDone }) {
+     controls.setPaused(true);
+   };
+   return (
+-    <section className="task-preferences" aria-label="Gesture settings">
++    <section className="task-preferences" aria-label="Ajustes de gestos">
+       <div className="task-preferences-heading">
+-        <h3>Gesture settings</h3>
+-        <button type="button" aria-label="Back" onClick={onDone}>
+-          <Icon name="arrowLeft" size={16} /> Back
++        <h3>Ajustes de gestos</h3>
++        <button type="button" aria-label="Volver" onClick={onDone}>
++          <Icon name="arrowLeft" size={16} /> Volver
+         </button>
+       </div>
+       {controls.practice && (
+-        <section className="task-test" aria-label="Test gesture">
++        <section className="task-test" aria-label="Probar gesto">
+           <div className="task-preferences-heading">
+             <strong>{poseLabel(controls.practiceTarget || "OPEN_PALM", cfg)}</strong>
+             <button type="button" onClick={endTest}>
+-              End test
++              Terminar prueba
+             </button>
+           </div>
+           <CameraView controls={controls} target={controls.practiceTarget} simple />
+           <GestureFeedback controls={controls} />
+           {controls.practicePassed?.includes(controls.practiceTarget) && (
+             <p role="status">
+-              Detected <Icon name="check" size={16} />
++              Detectado <Icon name="check" size={16} />
+             </p>
+           )}
+         </section>
+@@ -78,7 +78,7 @@ export default function GesturePreferences({ controls, onDone }) {
+         <GestureActionEditor pose={editing} controls={controls} onClose={() => setEditing(null)} />
+       ) : (
+         <details className="task-preference-section" open>
+-          <summary>Gesture actions</summary>
++          <summary>Acciones de gestos</summary>
+           <div className="task-mappings">
+             {(showAll ? names : assigned).map((pose) => (
+               <div className="task-mapping" key={pose}>
+@@ -90,7 +90,7 @@ export default function GesturePreferences({ controls, onDone }) {
+                 <button
+                   type="button"
+                   disabled={controls.calibrating}
+-                  aria-label={`Change ${poseLabel(pose, cfg)}`}
++                  aria-label={`Cambiar ${poseLabel(pose, cfg)}`}
+                   onClick={() => setEditing(pose)}
+                 >
+                   <Icon name="edit" size={17} />
+@@ -98,7 +98,7 @@ export default function GesturePreferences({ controls, onDone }) {
+                 <button
+                   type="button"
+                   disabled={!controls.supported || controls.calibrating || controls.busy}
+-                  aria-label={`Test ${poseLabel(pose, cfg)}`}
++                  aria-label={`Probar ${poseLabel(pose, cfg)}`}
+                   onClick={() => test(pose)}
+                 >
+                   <Icon name="play" size={17} />
+@@ -107,11 +107,11 @@ export default function GesturePreferences({ controls, onDone }) {
+             ))}
+           </div>
+           <button type="button" onClick={() => setShowAll(!showAll)}>
+-            {showAll ? "Fewer gestures" : "All gestures"}
++            {showAll ? "Menos gestos" : "Todos los gestos"}
+           </button>
+           <ConfirmButton
+-            title="Restore default actions"
+-            confirmLabel="Restore these actions?"
++            title="Restaurar acciones predeterminadas"
++            confirmLabel="¿Restaurar estas acciones?"
+             onConfirm={() =>
+               controls.changeConfig((current) => ({
+                 bindings: {
+@@ -121,18 +121,18 @@ export default function GesturePreferences({ controls, onDone }) {
+               }))
+             }
+           >
+-            Restore defaults
++            Restaurar
+           </ConfirmButton>
+         </details>
+       )}
+       <details className="task-preference-section">
+-        <summary>Response</summary>
++        <summary>Respuesta</summary>
+         <div className="task-presets">
+           {RESPONSE_PRESETS.map((preset) => (
+             <button
+               key={preset.name}
+               type="button"
+-              aria-label={`Use ${preset.name} response`}
++              aria-label={`Usar respuesta ${preset.name}`}
+               aria-pressed={["holdMs", "releaseMs", "confidence"].every(
+                 (key) => cfg[key] === preset[key],
+               )}
+@@ -150,11 +150,11 @@ export default function GesturePreferences({ controls, onDone }) {
+           ))}
+         </div>
+         <details>
+-          <summary>Fine-tune</summary>
++          <summary>Ajuste fino</summary>
+           {[
+-            ["holdMs", "Hold time", 200, 2000, 100],
+-            ["releaseMs", "Release time", 200, 1500, 100],
+-            ["confidence", "Confidence", 65, 98, 1],
++            ["holdMs", "Tiempo de sostén", 200, 2000, 100],
++            ["releaseMs", "Tiempo de soltado", 200, 1500, 100],
++            ["confidence", "Confianza", 65, 98, 1],
+           ].map(([key, label, min, max, step]) => (
+             <label key={key}>
+               {label}{" "}
+@@ -185,21 +185,21 @@ export default function GesturePreferences({ controls, onDone }) {
+             disabled={active}
+             onChange={(event) => controls.changeConfig({ mirror: event.target.checked })}
+           />
+-          Mirror camera and hand motion
++          Reflejar cámara y movimiento
+         </label>
+         {controls.camera.devices?.length > 0 && (
+           <label>
+-            Camera
++            Cámara
+             <select
+               aria-label="Webcam"
+               value={cfg.cameraId}
+               disabled={active}
+               onChange={(event) => controls.changeConfig({ cameraId: event.target.value })}
+             >
+-              <option value="">Default camera</option>
++              <option value="">Cámara predeterminada</option>
+               {controls.camera.devices.map((device, index) => (
+                 <option key={device.deviceId} value={device.deviceId}>
+-                  {device.label || `Camera ${index + 1}`}
++                  {device.label || `Cámara ${index + 1}`}
+                 </option>
+               ))}
+             </select>
+@@ -207,11 +207,11 @@ export default function GesturePreferences({ controls, onDone }) {
+         )}
+       </details>
+       <details className="task-preference-section">
+-        <summary>My gestures</summary>
++        <summary>Mis gestos</summary>
+         <label>
+-          Pose name
++          Nombre de la pose
+           <input
+-            aria-label="Pose name"
++            aria-label="Nombre de la pose"
+             value={poseName}
+             maxLength={40}
+             disabled={controls.calibrating}
+@@ -219,9 +219,9 @@ export default function GesturePreferences({ controls, onDone }) {
+           />
+         </label>
+         <label>
+-          Action
++          Acción
+           <select
+-            aria-label="Custom pose action"
++            aria-label="Acción de la pose propia"
+             value={poseAction}
+             disabled={controls.calibrating}
+             onChange={(event) => setPoseAction(event.target.value)}
+@@ -244,7 +244,7 @@ export default function GesturePreferences({ controls, onDone }) {
+               void controls.start();
+             }}
+           >
+-            Start camera
++            Encender cámara
+           </button>
+         )}
+         <button
+@@ -260,7 +260,7 @@ export default function GesturePreferences({ controls, onDone }) {
+             controls.calibrate(poseName, poseAction);
+           }}
+         >
+-          {controls.calibrating ? "Capturing…" : "Capture pose"}
++          {controls.calibrating ? "Capturando…" : "Capturar pose"}
+         </button>
+         {controls.calibration && (
+           <div className="task-calibration" role="status">
+@@ -268,15 +268,15 @@ export default function GesturePreferences({ controls, onDone }) {
+               {controls.calibration.phase === "prepare"
+                 ? `${controls.calibration.remaining}`
+                 : controls.calibration.phase === "capture"
+-                  ? "Capturing"
++                  ? "Capturando"
+                   : controls.calibration.phase === "saved"
+-                    ? `${controls.calibration.name} saved`
++                    ? `${controls.calibration.name} guardada`
+                     : controls.calibration.message}
+             </strong>
+             {controls.calibrating && (
+               <>
+                 <progress
+-                  aria-label="Pose capture progress"
++                  aria-label="Progreso de captura"
+                   max={8}
+                   value={controls.calibration.samples || 0}
+                 />
+@@ -287,7 +287,7 @@ export default function GesturePreferences({ controls, onDone }) {
+             )}
+             {controls.calibration.phase === "saved" && (
+               <button type="button" onClick={() => test(controls.calibration.poseId)}>
+-                Test saved pose
++                Probar pose guardada
+               </button>
+             )}
+           </div>
+@@ -300,25 +300,25 @@ export default function GesturePreferences({ controls, onDone }) {
+               onDone();
+             }}
+           >
+-            Use my gestures
++            Usar mis gestos
+           </button>
+         )}
+         {cfg.customPoses.map((pose) => (
+           <div key={pose.id} className="task-mapping">
+             <span>{pose.name}</span>
+             <ConfirmButton
+-              title={`Delete ${pose.name}`}
+-              confirmLabel="Delete this pose?"
++              title={`Eliminar ${pose.name}`}
++              confirmLabel="¿Eliminar esta pose?"
+               disabled={active}
+               onConfirm={() => controls.removePose(pose.id)}
+             >
+-              Delete
++              Eliminar
+             </ConfirmButton>
+           </div>
+         ))}
+       </details>
+       <details className="task-preference-section">
+-        <summary>Point & pinch</summary>
++        <summary>Señalar y pellizcar</summary>
+         <button
+           type="button"
+           disabled={controls.calibrating}
+@@ -327,12 +327,12 @@ export default function GesturePreferences({ controls, onDone }) {
+             onDone();
+           }}
+         >
+-          Use pointer controls
++          Usar control con puntero
+         </button>
+       </details>
+       {controls.history?.length > 0 && (
+         <details className="task-preference-section">
+-          <summary>Recent actions</summary>
++          <summary>Acciones recientes</summary>
+           {controls.history.map((item) => (
+             <div key={item.id} data-state={item.state}>
+               <strong>{actionLabel(item.action)}</strong>
+diff --git a/jarvis-studio-gui/src/gestures/GestureSessionViews.jsx b/jarvis-studio-gui/src/gestures/GestureSessionViews.jsx
+index 69bc397..b16e45f 100644
+--- a/jarvis-studio-gui/src/gestures/GestureSessionViews.jsx
++++ b/jarvis-studio-gui/src/gestures/GestureSessionViews.jsx
+@@ -90,9 +90,9 @@ export function QuickControls({ controls, actions: selectedActions, onAction })
+       (action === "steps.next" && controls.step >= steps.length - 1);
+     const label =
+       action === "timer.start"
+-        ? `Start ${Math.round((cfg.timerSeconds / 60) * 10) / 10} min timer`
++        ? `Temporizador de ${Math.round((cfg.timerSeconds / 60) * 10) / 10} min`
+         : action === "voice.listen" && controls.listening
+-          ? "Finish listening"
++          ? "Terminar de escuchar"
+           : actionLabel(action);
+     return (
+       <ActionButton
+@@ -120,7 +120,7 @@ export function QuickControls({ controls, actions: selectedActions, onAction })
+     );
+   };
+   return (
+-    <div className="gesture-quick task-action-set" role="group" aria-label="Touch controls">
++    <div className="gesture-quick task-action-set" role="group" aria-label="Controles táctiles">
+       <div className="task-actions">{primary.map((action) => renderAction(action, true))}</div>
+       {secondary.length > 0 && (
+         <div className="task-secondary-actions">
+@@ -142,7 +142,7 @@ export function CameraView({ controls, target, simple = false }) {
+     };
+   }, [running, controls.camera]);
+   return (
+-    <div className={`gesture-camera ${running ? "is-live" : ""}`} aria-label="Camera view">
++    <div className={`gesture-camera ${running ? "is-live" : ""}`} aria-label="Vista de cámara">
+       {running && controls.camera.preview ? (
+         <video
+           ref={video}
+@@ -156,18 +156,18 @@ export function CameraView({ controls, target, simple = false }) {
+           <GestureGlyph pose={target || "OPEN_PALM"} size={92} />
+           <strong>
+             {controls.status.starting
+-              ? "Opening camera…"
++              ? "Abriendo cámara…"
+               : running
+                 ? simple
+-                  ? "Camera on"
+-                  : "Keep your whole hand in view"
+-                : "Your camera is off"}
++                  ? "Cámara encendida"
++                  : "Mantén toda la mano visible"
++                : "Tu cámara está apagada"}
+           </strong>
+           {!simple && (
+             <span>
+               {running
+-                ? "Use the floating camera preview on your phone. You can move or collapse it."
+-                : "Recognition runs on your device."}
++                ? "Usa la vista flotante de la cámara. Puedes moverla o contraerla."
++                : "El reconocimiento se hace en tu equipo."}
+             </span>
+           )}
+         </div>
+@@ -176,11 +176,11 @@ export function CameraView({ controls, target, simple = false }) {
+         <span className={running ? "is-live" : ""} />
+         {running
+           ? controls.practice
+-            ? "Practice · no actions"
++            ? "Práctica · sin acciones"
+             : controls.paused
+-              ? "Paused · camera on"
+-              : "Camera on"
+-          : "Camera off"}
++              ? "En pausa · cámara encendida"
++              : "Cámara encendida"
++          : "Cámara apagada"}
+       </div>
+       {running && controls.camera.preview && (
+         <span className="gesture-camera__framing" aria-hidden="true" />
+@@ -213,7 +213,7 @@ export function ActivityContent({
+             <p>{readiness.detail}</p>
+             {readiness.setup && readiness.ready !== true && (
+               <button type="button" onClick={readiness.setup}>
+-                {readiness.setupLabel || "Set up connection"}
++                {readiness.setupLabel || "Configurar conexión"}
+                 <Icon name="arrowRight" size={15} />
+               </button>
+             )}
+@@ -221,13 +221,13 @@ export function ActivityContent({
+         </div>
+       )}
+       {cfg.mode === "reading" && (
+-        <section className="gesture-content" aria-label="Reading session">
++        <section className="gesture-content" aria-label="Sesión de lectura">
+           {pages.length > 0 && (
+             <>
+               <div className="gesture-section-title">
+-                <strong>Your reading</strong>
++                <strong>Tu lectura</strong>
+                 <span>
+-                  Page {page + 1} of {pages.length}
++                  Página {page + 1} de {pages.length}
+                 </span>
+               </div>
+               <div
+@@ -243,16 +243,16 @@ export function ActivityContent({
+             <SourceEditor
+               key="reader-source"
+               initialOpen={!pages.length}
+-              summary={pages.length ? "Change reading text" : "Add something to read"}
++              summary={pages.length ? "Cambiar texto" : "Agregar algo para leer"}
+             >
+               <label>
+                 Reading text
+                 <textarea
+-                  aria-label="Reading text"
++                  aria-label="Texto para leer"
+                   rows={4}
+                   value={cfg.reader}
+                   maxLength={30000}
+-                  placeholder="Paste an article, a note, or a reply…"
++                  placeholder="Pega un artículo, una nota o una respuesta…"
+                   onChange={(e) => change({ reader: e.target.value })}
+                 />
+               </label>
+@@ -262,47 +262,47 @@ export function ActivityContent({
+                 onClick={() => change({ reader: controls.latestReply })}
+               >
+                 <Icon name="chat" size={16} />
+-                Use latest reply
++                Usar la última respuesta
+               </button>
+             </SourceEditor>
+           )}
+         </section>
+       )}
+       {cfg.mode === "cooking" && (
+-        <section className="gesture-content" aria-label="Instruction session">
++        <section className="gesture-content" aria-label="Sesión de pasos">
+           {steps.length > 0 && (
+             <>
+               <div className="gesture-section-title">
+-                <strong>Your next step</strong>
++                <strong>Tu siguiente paso</strong>
+                 <span>
+-                  {step + 1} of {steps.length}
++                  {step + 1} de {steps.length}
+                 </span>
+               </div>
+               <p className="gesture-step">{steps[step]}</p>
+-              <progress aria-label="Steps completed" value={step + 1} max={steps.length} />
++              <progress aria-label="Pasos completados" value={step + 1} max={steps.length} />
+             </>
+           )}
+           {editable && (
+             <SourceEditor
+               key="steps-source"
+               initialOpen={!steps.length}
+-              summary={steps.length ? "Edit instructions & timer" : "Add your steps"}
++              summary={steps.length ? "Editar pasos y temporizador" : "Agrega tus pasos"}
+             >
+               <label>
+-                One step per line
++                Un paso por línea
+                 <textarea
+-                  aria-label="Instructions"
++                  aria-label="Instrucciones"
+                   value={cfg.steps}
+                   maxLength={15000}
+                   rows={4}
+-                  placeholder={"Prepare ingredients\nMix together\nCook for five minutes"}
++                  placeholder={"Prepara los ingredientes\nMezcla\nCocina cinco minutos"}
+                   onChange={(e) => change({ steps: e.target.value })}
+                 />
+               </label>
+               <label>
+-                Timer (minutes)
++                Temporizador (minutos)
+                 <input
+-                  aria-label="Timer minutes"
++                  aria-label="Minutos del temporizador"
+                   type="number"
+                   min={0.1}
+                   max={1440}
+@@ -318,13 +318,13 @@ export function ActivityContent({
+       {cfg.mode === "routines" && editable && (
+         <section className="gesture-content">
+           <label>
+-            Routine to run
++            Rutina a ejecutar
+             <select
+-              aria-label="Saved routine"
++              aria-label="Rutina guardada"
+               value={cfg.routineName}
+               onChange={(e) => change({ routineName: e.target.value })}
+             >
+-              <option value="">Choose a saved routine</option>
++              <option value="">Elige una rutina guardada</option>
+               {routines.map((r) => (
+                 <option value={r.name} key={r.id || r.name}>
+                   {r.name}
+@@ -334,7 +334,7 @@ export function ActivityContent({
+           </label>
+           {!routines.length && (
+             <p className="gesture-muted">
+-              Save a routine in JARVIS first. You can still practice the gesture here.
++              Primero guarda una rutina en JARVIS. Igual puedes practicar el gesto aquí.
+             </p>
+           )}
+         </section>
+@@ -346,18 +346,18 @@ export function ActivityContent({
+       {!simple && !controls.status.running && (QUICK_ACTIONS[cfg.mode] || []).length > 0 && (
+         <p className="gesture-muted gesture-touch-hint">
+           {cfg.mode === "photo"
+-            ? "Start the camera to take a photo."
+-            : "These buttons work with the camera off. Start the camera when you want gestures."}
++            ? "Enciende la cámara para tomar una foto."
++            : "Estos botones funcionan con la cámara apagada. Enciéndela cuando quieras usar gestos."}
+         </p>
+       )}
+       {!simple && controls.practice && (
+         <p className="gesture-muted gesture-touch-hint">
+-          Touch actions are off while you practice.
++          Los botones están desactivados mientras practicas.
+         </p>
+       )}
+       {!simple && controls.status.running && !controls.practice && (
+         <p className="gesture-muted gesture-touch-hint">
+-          You can tap these controls too. Keep JARVIS visible.
++          También puedes tocar estos controles. Deja JARVIS visible.
+         </p>
+       )}
+     </>
+diff --git a/jarvis-studio-gui/src/gestures/GestureSessionViews.test.jsx b/jarvis-studio-gui/src/gestures/GestureSessionViews.test.jsx
+index 469fa4b..26af8a8 100644
+--- a/jarvis-studio-gui/src/gestures/GestureSessionViews.test.jsx
++++ b/jarvis-studio-gui/src/gestures/GestureSessionViews.test.jsx
+@@ -94,7 +94,7 @@ it("offers a Finish listening button for an active voice capture", async () => {
+   await act(async () => {
+     view = create(<QuickControls controls={value} />);
+   });
+-  const finish = named(view.root, "Finish listening");
++  const finish = named(view.root, "Terminar de escuchar");
+   expect(finish.props.disabled).toBeFalsy();
+   await act(async () => finish.props.onClick());
+   expect(value.act).toHaveBeenCalledWith("voice.listen");
+@@ -133,7 +133,7 @@ it("explains the real Android floating preview without rendering a fake camera f
+   expect(
+     view.root
+       .findAllByType("span")
+-      .some((node) => node.children.join("").includes("floating camera preview on your phone")),
++      .some((node) => node.children.join("").includes("vista flotante de la cámara")),
+   ).toBe(true);
+   await act(async () => view.unmount());
+ });
+@@ -154,7 +154,7 @@ it("provides an inline reader target and keeps timer editing in human minutes",
+     view.update(<ActivityContent controls={steps} editable location="panel" />),
+   );
+   await act(async () =>
+-    named(view.root, "Timer minutes").props.onChange({ target: { value: "2.5" } }),
++    named(view.root, "Minutos del temporizador").props.onChange({ target: { value: "2.5" } }),
+   );
+   expect(steps.changeConfig).toHaveBeenCalledWith({ timerSeconds: 150 });
+   await act(async () => view.unmount());
+@@ -190,7 +190,7 @@ it("keeps local reading controls usable without a supported gesture camera", asy
+   await act(async () => {
+     view = create(<QuickControls controls={value} />);
+   });
+-  const next = named(view.root, "Next page");
++  const next = named(view.root, "Página siguiente");
+   expect(next.props.disabled).toBeFalsy();
+   await act(async () => next.props.onClick());
+   expect(value.act).toHaveBeenCalledWith("reader.next");
+@@ -200,7 +200,7 @@ it("keeps local reading controls usable without a supported gesture camera", asy
+ it("shows results and stop reasons, not idle hints or a plain camera-off", async () => {
+   const shown = async (patch) => {
+     const value = valueFor("media", {
+-      status: { running: false, starting: false, summary: "Camera is off.", idle: true },
++      status: { running: false, starting: false, summary: "La cámara está apagada.", idle: true },
+       message: "",
+       messageIsHint: false,
+       ...patch,
+diff --git a/jarvis-studio-gui/src/gestures/GestureWorkspace.jsx b/jarvis-studio-gui/src/gestures/GestureWorkspace.jsx
+index 2518f8b..8615457 100644
+--- a/jarvis-studio-gui/src/gestures/GestureWorkspace.jsx
++++ b/jarvis-studio-gui/src/gestures/GestureWorkspace.jsx
+@@ -68,16 +68,16 @@ export default function GestureWorkspace({
+         className="hands-free hands-free-console"
+         role="dialog"
+         aria-modal="true"
+-        aria-label="Activities"
++        aria-label="Actividades"
+       >
+         <header className="activity-bar hands-free-header">
+           <div className="hands-free-title">
+             <span className="hands-free-kicker">
+-              J.A.R.V.I.S. <span>/ GESTURE INTERFACE</span>
++              J.A.R.V.I.S. <span>/ INTERFAZ DE GESTOS</span>
+             </span>
+-            <h2>Hands-free</h2>
++            <h2>Manos libres</h2>
+           </div>
+-          <button type="button" onClick={onClose} aria-label="Close activities">
++          <button type="button" onClick={onClose} aria-label="Cerrar actividades">
+             <Icon name="close" size={20} />
+           </button>
+         </header>
+diff --git a/jarvis-studio-gui/src/gestures/engine.ts b/jarvis-studio-gui/src/gestures/engine.ts
+index 9646a56..6f77c34 100644
+--- a/jarvis-studio-gui/src/gestures/engine.ts
++++ b/jarvis-studio-gui/src/gestures/engine.ts
+@@ -1,48 +1,48 @@
+ /** Shared Android/Windows gesture policy. No commands, model prompts or script
+  * text may be stored as a gesture binding. Hosts implement this small vocabulary. */
+ export const ACTIONS = {
+-  none: "No action",
+-  "voice.stop": "Stop speaking",
+-  "voice.listen": "Start / finish listening",
+-  "voice.ptt": "Hold to talk; release to send",
+-  feedback: "Detection feedback",
+-  "media.toggle": "Music: play / pause",
+-  "media.mute": "Music: mute / unmute",
+-  "media.next": "Music: next track",
+-  "media.previous": "Music: previous track",
+-  "media.up": "Music: volume up",
+-  "media.down": "Music: volume down",
+-  "phone.flashlightOn": "Phone: flashlight on",
+-  "phone.flashlightOff": "Phone: flashlight off",
+-  "phone.bright": "Phone: brightness 80%",
+-  "phone.dim": "Phone: brightness 30%",
+-  "phone.autoBrightness": "Phone: automatic brightness",
+-  "tv.toggle": "TV: play / pause",
+-  "tv.mute": "TV: mute / unmute",
+-  "tv.next": "TV: next",
+-  "tv.previous": "TV: previous",
+-  "tv.up": "TV: volume up",
+-  "tv.down": "TV: volume down",
+-  "pc.next": "PC: next slide",
+-  "pc.previous": "PC: previous slide",
+-  "pc.toggle": "PC: play / pause",
+-  "pc.mute": "PC: media mute",
+-  "pc.up": "PC: volume up",
+-  "pc.down": "PC: volume down",
+-  "steps.next": "Instructions: next step",
+-  "steps.previous": "Instructions: previous step",
+-  "steps.repeat": "Instructions: repeat step",
+-  "timer.start": "Start the configured timer",
+-  "reader.next": "Reader: next page",
+-  "reader.previous": "Reader: previous page",
+-  "reader.speak": "Reader: read this page",
+-  "reader.bookmark": "Reader: bookmark this page",
+-  "reader.scrollDown": "Scroll down",
+-  "reader.scrollUp": "Scroll up",
+-  "routine.run": "Run the selected saved routine",
+-  "photo.capture": "Take a photo after countdown",
+-  "mic.mute": "Mute microphone",
+-  "mic.unmute": "Unmute microphone",
++  none: "Sin acción",
++  "voice.stop": "Dejar de hablar",
++  "voice.listen": "Empezar / terminar de escuchar",
++  "voice.ptt": "Mantener para hablar",
++  feedback: "Solo probar pose",
++  "media.toggle": "Música: reproducir / pausar",
++  "media.mute": "Música: silenciar / activar",
++  "media.next": "Música: pista siguiente",
++  "media.previous": "Música: pista anterior",
++  "media.up": "Música: subir volumen",
++  "media.down": "Música: bajar volumen",
++  "phone.flashlightOn": "Teléfono: encender linterna",
++  "phone.flashlightOff": "Teléfono: apagar linterna",
++  "phone.bright": "Teléfono: brillo 80%",
++  "phone.dim": "Teléfono: brillo 30%",
++  "phone.autoBrightness": "Teléfono: brillo automático",
++  "tv.toggle": "TV: reproducir / pausar",
++  "tv.mute": "TV: silenciar / activar",
++  "tv.next": "TV: siguiente",
++  "tv.previous": "TV: anterior",
++  "tv.up": "TV: subir volumen",
++  "tv.down": "TV: bajar volumen",
++  "pc.next": "PC: diapositiva siguiente",
++  "pc.previous": "PC: diapositiva anterior",
++  "pc.toggle": "PC: reproducir / pausar",
++  "pc.mute": "PC: silenciar multimedia",
++  "pc.up": "PC: subir volumen",
++  "pc.down": "PC: bajar volumen",
++  "steps.next": "Instrucciones: paso siguiente",
++  "steps.previous": "Instrucciones: paso anterior",
++  "steps.repeat": "Instrucciones: repetir paso",
++  "timer.start": "Iniciar el temporizador configurado",
++  "reader.next": "Lector: página siguiente",
++  "reader.previous": "Lector: página anterior",
++  "reader.speak": "Lector: leer en voz alta",
++  "reader.bookmark": "Lector: guardar marcador",
++  "reader.scrollDown": "Lector: bajar",
++  "reader.scrollUp": "Lector: subir",
++  "routine.run": "Ejecutar la rutina elegida",
++  "photo.capture": "Tomar foto tras la cuenta regresiva",
++  "mic.mute": "Silenciar micrófono",
++  "mic.unmute": "Activar micrófono",
+ } as const;
+ export type Action = keyof typeof ACTIONS;
+ export const hasOwn = (value: object, key: PropertyKey): boolean =>
+diff --git a/jarvis-studio-gui/src/gestures/presentation.js b/jarvis-studio-gui/src/gestures/presentation.js
+index cac210f..5d76cd1 100644
+--- a/jarvis-studio-gui/src/gestures/presentation.js
++++ b/jarvis-studio-gui/src/gestures/presentation.js
+@@ -1,109 +1,109 @@
+ import { ACTIONS, defaults } from "./engine";
+ export const POSE_LABELS = {
+-  OPEN_PALM: "Open palm",
+-  PEACE: "Peace sign",
+-  THUMBS_UP: "Thumbs up",
+-  THUMBS_DOWN: "Thumbs down",
+-  POINT_UP: "Point up",
+-  LOVE: "Love sign",
+-  SWIPE_LEFT: "Swipe left",
+-  SWIPE_RIGHT: "Swipe right",
+-  SWIPE_UP: "Swipe up",
+-  SWIPE_DOWN: "Swipe down",
+-  FIST: "Closed fist",
++  OPEN_PALM: "Palma abierta",
++  PEACE: "Señal de paz",
++  THUMBS_UP: "Pulgar arriba",
++  THUMBS_DOWN: "Pulgar abajo",
++  POINT_UP: "Índice arriba",
++  LOVE: "Señal de amor",
++  SWIPE_LEFT: "Deslizar a la izquierda",
++  SWIPE_RIGHT: "Deslizar a la derecha",
++  SWIPE_UP: "Deslizar arriba",
++  SWIPE_DOWN: "Deslizar abajo",
++  FIST: "Puño cerrado",
+ };
+ export const POSE_HELP = {
+-  OPEN_PALM: "Face your palm toward the camera with all five fingers spread.",
+-  PEACE: "Raise your index and middle fingers in a V. Fold the other fingers down.",
+-  THUMBS_UP: "Close your fingers and point your thumb upward.",
+-  THUMBS_DOWN: "Close your fingers and point your thumb downward.",
+-  POINT_UP: "Raise just your index finger. Keep the rest folded into your palm.",
+-  LOVE: "Raise your thumb, index finger and little finger. Fold the middle two fingers.",
+-  FIST: "Close all your fingers into your palm and hold to stop the camera.",
+-  SWIPE_LEFT: "Point your index finger up, then move your whole hand to the left.",
+-  SWIPE_RIGHT: "Point your index finger up, then move your whole hand to the right.",
+-  SWIPE_UP: "Point your index finger up, then move your whole hand upward.",
+-  SWIPE_DOWN: "Point your index finger up, then move your whole hand downward.",
++  OPEN_PALM: "Muestra la palma a la cámara con los cinco dedos separados.",
++  PEACE: "Levanta el índice y el medio en V. Dobla los demás dedos.",
++  THUMBS_UP: "Cierra los dedos y apunta el pulgar hacia arriba.",
++  THUMBS_DOWN: "Cierra los dedos y apunta el pulgar hacia abajo.",
++  POINT_UP: "Levanta solo el índice. Mantén los demás doblados.",
++  LOVE: "Levanta el pulgar, el índice y el meñique. Dobla los otros dos.",
++  FIST: "Cierra todos los dedos y mantén el puño para apagar la cámara.",
++  SWIPE_LEFT: "Apunta el índice hacia arriba y mueve toda la mano a la izquierda.",
++  SWIPE_RIGHT: "Apunta el índice hacia arriba y mueve toda la mano a la derecha.",
++  SWIPE_UP: "Apunta el índice hacia arriba y sube toda la mano.",
++  SWIPE_DOWN: "Apunta el índice hacia arriba y baja toda la mano.",
+ };
+ export const ACTIVITIES = {
+   phone: {
+-    name: "Phone",
++    name: "Teléfono",
+     icon: "hand",
+-    description: "Control your phone’s sound, flashlight and screen brightness.",
++    description: "Controla el sonido, la linterna y el brillo del teléfono.",
+     prompt:
+-      "No PC needed. Start music in its app, then return to JARVIS to control it. Keep JARVIS visible for hand gestures.",
++      "No necesitas PC. Inicia la música en su app y vuelve a JARVIS para controlarla. Deja JARVIS visible para usar gestos.",
+   },
+   voice: {
+     name: "Voz",
+     icon: "mic",
+-    description: "Talk to JARVIS with your hands.",
+-    prompt: "Voice controls.",
++    description: "Habla con JARVIS usando las manos.",
++    prompt: "Controles de voz.",
+   },
+   media: {
+-    name: "Music",
++    name: "Música",
+     icon: "volume",
+-    description: "Playback and volume, without reaching for your device.",
+-    prompt: "Start your music in its app, then use these controls.",
++    description: "Reproducción y volumen sin tocar el equipo.",
++    prompt: "Inicia la música en su app y usa estos controles.",
+   },
+   pc: {
+-    name: "Slides",
++    name: "Diapositivas",
+     icon: "screen",
+-    description: "Move through a presentation on your PC.",
+-    prompt: "Keep JARVIS visible and give the presentation window focus.",
++    description: "Avanza por una presentación en tu PC.",
++    prompt: "Deja JARVIS visible y selecciona la ventana de la presentación.",
+   },
+   reading: {
+-    name: "Read",
++    name: "Leer",
+     icon: "note",
+-    description: "Read at your own pace. Turn pages or listen aloud.",
+-    prompt: "Paste something to read, or use JARVIS’s latest reply.",
++    description: "Lee a tu ritmo. Pasa páginas o escucha en voz alta.",
++    prompt: "Pega algo para leer o usa la última respuesta de JARVIS.",
+   },
+   photo: {
+-    name: "Photo",
++    name: "Foto",
+     icon: "camera",
+-    description: "Get in the frame. Take a photo with a gesture.",
+-    prompt: "A three-second countdown gives you time to pose.",
++    description: "Ponte en el encuadre y toma una foto con un gesto.",
++    prompt: "Una cuenta de tres segundos te da tiempo para posar.",
+   },
+   cooking: {
+-    name: "Steps",
++    name: "Pasos",
+     icon: "check",
+-    description: "Keep your place while cooking or following instructions.",
+-    prompt: "Put one step on each line. Your current step stays on screen.",
++    description: "No pierdas el paso al cocinar o seguir instrucciones.",
++    prompt: "Escribe un paso por línea. El paso actual queda en pantalla.",
+   },
+   tv: {
+     name: "TV",
+     icon: "screen",
+-    description: "Control your paired television.",
+-    prompt: "Connect your TV in Devices before using playback controls.",
++    description: "Controla tu televisor vinculado.",
++    prompt: "Conecta tu TV en Equipos antes de usar los controles.",
+   },
+   routines: {
+-    name: "Routines",
++    name: "Rutinas",
+     icon: "play",
+-    description: "Start a saved routine with one deliberate gesture.",
+-    prompt: "Choose a routine. Its usual approval checks still apply.",
++    description: "Inicia una rutina guardada con un gesto.",
++    prompt: "Elige una rutina. Se mantienen sus confirmaciones.",
+   },
+   calls: {
+-    name: "Microphone",
++    name: "Micrófono",
+     icon: "mic",
+-    description: "Control the system microphone where supported.",
+-    prompt: "Keep JARVIS visible. Check which microphone your meeting app uses.",
++    description: "Controla el micrófono del sistema si es compatible.",
++    prompt: "Deja JARVIS visible. Revisa qué micrófono usa tu app de reuniones.",
+   },
+   hud: {
+-    name: "Point & pinch",
++    name: "Señalar y pellizcar",
+     icon: "cursor",
+-    description: "Move around JARVIS with your hand.",
+-    prompt: "Point to move. Pinch and release on a safe button or card.",
++    description: "Muévete por JARVIS con la mano.",
++    prompt: "Señala para mover. Pellizca y suelta sobre un botón o tarjeta seguros.",
+   },
+   custom: {
+-    name: "My gestures",
++    name: "Mis gestos",
+     icon: "skills",
+-    description: "Use a comfortable hand shape of your own.",
+-    prompt: "Teach a distinct pose, then choose what it does.",
++    description: "Usa una forma de mano propia y cómoda.",
++    prompt: "Enseña una pose distinta y elige qué hace.",
+   },
+   accessibility: {
+-    name: "Gentle controls",
++    name: "Controles suaves",
+     icon: "user",
+-    description: "Hands-free voice with a response speed that suits you.",
+-    prompt: "Use Tune to choose a longer hold or adjust recognition.",
++    description: "Voz en manos libres con la velocidad de respuesta que prefieras.",
++    prompt: "Usa Ajustar para sostener más tiempo o calibrar el reconocimiento.",
+   },
+ };
+ export const MODE_DESCRIPTIONS = Object.fromEntries(
+@@ -136,29 +136,59 @@ export const QUICK_ACTIONS = {
+   custom: [],
+ };
+ const SHORT_ACTIONS = {
+-  none: "No action",
+-  feedback: "Test pose only",
+-  "voice.listen": "Start listening",
+-  "voice.ptt": "Hold to talk",
+-  "voice.stop": "Stop speaking",
+-  "photo.capture": "Take photo",
+-  "routine.run": "Run routine",
+-  "reader.speak": "Read aloud",
+-  "reader.bookmark": "Save bookmark",
+-  "timer.start": "Start timer",
+-  "mic.mute": "Mute microphone",
+-  "mic.unmute": "Unmute microphone",
++  "none": "Sin acción",
++  "feedback": "Solo probar pose",
++  "voice.listen": "Empezar a escuchar",
++  "voice.ptt": "Mantener para hablar",
++  "voice.stop": "Dejar de hablar",
++  "photo.capture": "Tomar foto",
++  "routine.run": "Ejecutar rutina",
++  "reader.speak": "Leer en voz alta",
++  "reader.bookmark": "Guardar marcador",
++  "reader.next": "Página siguiente",
++  "reader.previous": "Página anterior",
++  "reader.scrollDown": "Bajar",
++  "reader.scrollUp": "Subir",
++  "timer.start": "Iniciar temporizador",
++  "mic.mute": "Silenciar micrófono",
++  "mic.unmute": "Activar micrófono",
++  "media.toggle": "Reproducir / pausar",
++  "media.mute": "Silenciar / activar",
++  "media.next": "Pista siguiente",
++  "media.previous": "Pista anterior",
++  "media.up": "Subir volumen",
++  "media.down": "Bajar volumen",
++  "phone.flashlightOn": "Encender linterna",
++  "phone.flashlightOff": "Apagar linterna",
++  "phone.bright": "Brillo 80%",
++  "phone.dim": "Brillo 30%",
++  "phone.autoBrightness": "Brillo automático",
++  "tv.toggle": "Reproducir / pausar",
++  "tv.mute": "Silenciar / activar",
++  "tv.next": "Siguiente",
++  "tv.previous": "Anterior",
++  "tv.up": "Subir volumen",
++  "tv.down": "Bajar volumen",
++  "pc.next": "Diapositiva siguiente",
++  "pc.previous": "Diapositiva anterior",
++  "pc.toggle": "Reproducir / pausar",
++  "pc.mute": "Silenciar multimedia",
++  "pc.up": "Subir volumen",
++  "pc.down": "Bajar volumen",
++  "steps.next": "Paso siguiente",
++  "steps.previous": "Paso anterior",
++  "steps.repeat": "Repetir paso",
+ };
+ export function actionLabel(action) {
+   const label =
+     SHORT_ACTIONS[action] ||
+     ACTIONS[action]?.replace(/^(Phone|Music|PC|TV|Reader|Instructions): /, "") ||
+-    "No action";
++    "Sin acción";
+   return label[0].toUpperCase() + label.slice(1);
+ }
+ export function poseLabel(pose, config) {
+   return (
+-    config.customPoses.find((item) => item.id === pose)?.name || POSE_LABELS[pose] || "Your pose"
++    config.customPoses.find((item) => item.id === pose)?.name || POSE_LABELS[pose] || "Tu pose"
+   );
+ }
+ export function relevantActions(mode) {
+@@ -173,20 +203,20 @@ export function relevantActions(mode) {
+ }
+ export const RESPONSE_PRESETS = [
+   {
+-    name: "Deliberate",
+-    detail: "Fewer accidental triggers",
++    name: "Pausado",
++    detail: "Menos activaciones accidentales",
+     holdMs: 1000,
+     releaseMs: 500,
+     confidence: 0.9,
+   },
+   {
+-    name: "Balanced",
+-    detail: "A good place to start",
++    name: "Equilibrado",
++    detail: "Bueno para empezar",
+     holdMs: 600,
+     releaseMs: 400,
+     confidence: 0.8,
+   },
+-  { name: "Quick", detail: "Shorter holds", holdMs: 350, releaseMs: 300, confidence: 0.8 },
++  { name: "Rápido", detail: "Menos tiempo de espera", holdMs: 350, releaseMs: 300, confidence: 0.8 },
+ ];
+ 
+ export const TASKS = ["voice", "media", "reading", "cooking", "photo", "routines"];
+diff --git a/jarvis-studio-gui/src/gestures/useGestureModes.js b/jarvis-studio-gui/src/gestures/useGestureModes.js
+index 9013d15..f445c62 100644
+--- a/jarvis-studio-gui/src/gestures/useGestureModes.js
++++ b/jarvis-studio-gui/src/gestures/useGestureModes.js
+@@ -41,7 +41,7 @@ export function useGestureModes({
+   const [status, setStatus] = useState({
+     running: false,
+     starting: false,
+-    summary: "Camera is off.",
++    summary: "La cámara está apagada.",
+     idle: true,
+   });
+   const [busy, setBusy] = useState(false);
+@@ -183,7 +183,7 @@ export function useGestureModes({
+       resetInteraction();
+       setHint(
+         !running.current
+-          ? "Camera is off. You can use the buttons."
++          ? "La cámara está apagada. Puedes usar los botones."
+           : pausedRef.current
+             ? "Gestures paused. You can still use the buttons."
+             : "Lower your hand, then use your new controls.",
+@@ -203,8 +203,8 @@ export function useGestureModes({
+           ? "Practice only. No commands will run."
+           : "Lower your hand to start using gestures."
+         : value
+-          ? "Camera is off. Start practice when you are ready."
+-          : "Camera is off. You can use the buttons.",
++          ? "La cámara está apagada. Inicia la práctica cuando quieras."
++          : "La cámara está apagada. Puedes usar los botones.",
+     );
+   };
+   const changeBookmarks = (update) => {
+@@ -831,7 +831,7 @@ export function useGestureModes({
+           ? "Gestures paused. You can still use the buttons."
+           : running.current
+             ? "Lower your hand, then resume gestures."
+-            : "Camera is off. You can use the buttons.",
++            : "La cámara está apagada. Puedes usar los botones.",
+       );
+     },
+     practiceTarget,
+diff --git a/jarvis-studio-gui/src/gestures/useGestureModes.test.jsx b/jarvis-studio-gui/src/gestures/useGestureModes.test.jsx
+index edf7d75..398fb8d 100644
+--- a/jarvis-studio-gui/src/gestures/useGestureModes.test.jsx
++++ b/jarvis-studio-gui/src/gestures/useGestureModes.test.jsx
+@@ -618,13 +618,13 @@ it("keeps the current step status when older speech finishes after manual naviga
+ 
+ it("keeps camera-off instructions accurate after leaving practice or unpausing", async () => {
+   await act(async () => controls.setPractice(true));
+-  expect(controls.message).toContain("Camera is off");
++  expect(controls.message).toContain("La cámara está apagada");
+   expect(controls.messageIsHint).toBe(true);
+   await act(async () => controls.setPractice(false));
+-  expect(controls.message).toContain("use the buttons");
++  expect(controls.message).toContain("usar los botones");
+   expect(controls.message).not.toContain("Lower your hand");
+   await act(async () => controls.setPaused(false));
+-  expect(controls.message).toContain("Camera is off");
++  expect(controls.message).toContain("La cámara está apagada");
+   await start();
+   await act(async () => controls.setPractice(false));
+   expect(controls.message).toContain("Lower your hand");
+@@ -649,7 +649,7 @@ it("opens direct local activities in Control after leaving Learn and preserves a
+   await act(async () => controls.openActivity("reading"));
+   expect(controls.config.mode).toBe("reading");
+   expect(controls.practice).toBe(false);
+-  expect(controls.message).toContain("Camera is off");
++  expect(controls.message).toContain("La cámara está apagada");
+   expect(camera.start).not.toHaveBeenCalled();
+   await start();
+   await act(async () => controls.setPaused(true));
