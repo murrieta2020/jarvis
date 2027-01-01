@@ -1,0 +1,628 @@
+diff --git a/jarvis-studio-gui/src-tauri/tauri-plugin-phone/android/src/main/java/OperatorCore.kt b/jarvis-studio-gui/src-tauri/tauri-plugin-phone/android/src/main/java/OperatorCore.kt
+index 1da9115..a272ab6 100644
+--- a/jarvis-studio-gui/src-tauri/tauri-plugin-phone/android/src/main/java/OperatorCore.kt
++++ b/jarvis-studio-gui/src-tauri/tauri-plugin-phone/android/src/main/java/OperatorCore.kt
+@@ -1954,11 +1954,18 @@ private val R3_RE = Regex(
+         "verification code|credential|delete|erase|remove account|uninstall|factory reset|security|administrator|" +
+         "root|sudo|permission|sign[- ]?in|log[- ]?in|" +
+         "pagar|paga|pago|comprar|compra|banco|transferir|transferencia|contraseña|clave|código de verificación|" +
+-        "eliminar|elimina|borrar|borra|desinstalar|restablecer|seguridad|administrador|permisos?|iniciar sesión)\\b",
++        "eliminar|elimina|borrar|borra|desinstalar|restablecer|seguridad|administrador|permisos?|iniciar sesión|" +
++        "p[aá]g(?:ar|a|ue|uen)(?:le|les|lo|la|me)?|c[oó]mpr(?:ar|a|e)(?:le|lo|la|me)?|" +
++        "transfi[eé]r(?:e|a)(?:le|les|lo|me)?|deposit(?:a|ar|e)|dep[oó]sita(?:le)?|retirar|retira|tarjeta|" +
++        "el[ií]min(?:ar|a|e)(?:lo|la|los|las)?|b[oó]rr(?:ar|a|e)(?:lo|la|los|las|me)?|" +
++        "desinst[aá]l(?:ar|a|e)(?:lo|la)?|inst[aá]l(?:ar|a|e)(?:lo|la)?|formatear|formatea|cerrar sesión)\\b",
+     RegexOption.IGNORE_CASE,
+ )
+ private val R2_RE = Regex("\\b(send|share|publish|post|upload|submit|place order|call|message|email|" +
+-    "enviar|envía|compartir|publicar|subir|realizar pedido|hacer pedido|llamar|mensaje|correo)\\b", RegexOption.IGNORE_CASE)
++    "enviar|envía|compartir|publicar|subir|realizar pedido|hacer pedido|llamar|mensaje|correo|" +
++    "env[ií](?:ar|a|e)(?:le|les|lo|la|me|selo|sela)?|m[aá]nd(?:ar|a|e)(?:le|les|lo|la|me|selo|sela)?|" +
++    "ll[aá]m(?:a|e)(?:le|lo|la|me)?|llamada|comp[aá]rt(?:ir|e|a)(?:le|lo|la)?|publ[ií]c(?:a|ar)(?:lo|la)?|publique|" +
++    "s[uú]be(?:lo|la)?|responde|responder|resp[oó]ndele|contesta|cont[eé]stale|escr[ií]bele|reenviar|reenv[ií]a)\\b", RegexOption.IGNORE_CASE)
+ // Generic final buttons are dangerous only in a goal that already has an external side
+ // effect. Delimiter-aware matching also catches resource ids such as `button_confirm`.
+ private val R2_FINAL_COMMIT_RE = Regex(
+@@ -1968,7 +1975,8 @@ private val R2_FINAL_COMMIT_RE = Regex(
+ )
+ private val DRAFT_ONLY_RE = Regex(
+     "(?:\\bdraft(?:ing)?\\b.{0,160}\\b(?:message|email|post|reply|form)\\b|\\b(?:message|email|post|reply|form)\\b" +
+-        ".{0,160}\\b(?:draft|without sending|do not send|don't send|save as draft)\\b)",
++        ".{0,160}\\b(?:draft|without sending|do not send|don't send|save as draft)\\b|" +
++        "\\b(?:mensaje|correo|publicación|respuesta)\\b.{0,160}\\b(?:sin enviar(?:lo|la)?|no (?:lo |la )?env[ií]es|como borrador)\\b)",
+     RegexOption.IGNORE_CASE,
+ )
+ 
+@@ -1976,13 +1984,20 @@ private val DRAFT_ONLY_RE = Regex(
+  *  is fine; changing things there is not. "What's my security patch level?" was refused at its
+  *  first tap (2026-09-26) because the goal said "security". */
+ private val SENSITIVE_AREA_RE = Regex("\\b(security|permissions?|administrator|root|sudo|seguridad|permisos?|administrador)\\b", RegexOption.IGNORE_CASE)
+-private const val LOOKUP_WORDS = "check|find|tell|show|what|which|how|look up|read|see|list|count|search|is there|are there"
++private const val LOOKUP_WORDS = "check|find|tell|show|what|which|how|look up|read|see|list|count|search|is there|are there|" +
++    "revisa|revisar|busca|buscar|dime|muestra|muéstrame|qué|cuál|cómo|cuánto|cuánta|lee|leer|lista|hay|consulta"
+ /** Any of these and the goal may change something, so it is never treated as a lookup. */
+ private const val CHANGE_WORDS =
+     "turn|switch|set|change|enable|disable|toggle|delete|remove|uninstall|install|clear|reset|update|add|" +
+         "create|make|move|rename|edit|send|share|post|pay|buy|allow|deny|grant|revoke|block|unblock|save|" +
+         "download|sign|log|type|write|start|stop|call|message|book|order|subscribe|cancel|lock|unlock|format|" +
+-        "erase|wipe|approve|accept|agree|confirm|restore|backup|connect|disconnect|pair|forget|scan"
++        "erase|wipe|approve|accept|agree|confirm|restore|backup|connect|disconnect|pair|forget|scan|" +
++        "(?:activ|desactiv|cambi|quit|borr|elimin|instal|desinstal|actualiz|agreg|renombr|guard|descarg|cancel|bloque|" +
++        "desbloque|conect|desconect|vincul|configur|ajust|compart|public|mand|llam|pag|compr|confirm|acept|apag)" +
++        "(?:a|ar|e)(?:le|les|lo|la|los|las|me)?|" +
++        "enciende|encender|pon|ponle|poner|añade|añadir|crea|crear|mueve|mover|edita|editar|envía|enviar|envíale|" +
++        "permite|permitir|concede|revoca|revocar|inicia|iniciar|detén|detener|reserva|pide|pedir|formatea|" +
++        "aprueba|restablece|restablecer|olvida|escanea|sube|subir|baja|bajar|escribe|escribir|cierra|cerrar|transfiere|transferir"
+ private val LOOKUP_RE = Regex("\\b($LOOKUP_WORDS)\\b", RegexOption.IGNORE_CASE)
+ private val CHANGE_RE = Regex("\\b($CHANGE_WORDS)\\b", RegexOption.IGNORE_CASE)
+ 
+@@ -2061,8 +2076,8 @@ private fun walksSensitiveAreas(goal: String): Boolean {
+ }
+ 
+ /** R0 navigation · R1 reversible input · R2 external side effect · R3 critical, from the
+- *  goal's English words. A second opinion only: [taskRisk] never goes below what the brain
+- *  declared, and these words can't read another language. */
++ *  goal's English and common Spanish words. A second opinion only: [taskRisk] never goes below
++ *  what the brain declared. */
+ fun classifyGoalRisk(goal: String): String = when {
+     R3_RE.containsMatchIn(goalCriticalWords(goal)) -> "R3"
+     DRAFT_ONLY_RE.containsMatchIn(goal) -> "R1"
+diff --git a/jarvis-studio-gui/src/components/AssistSheet.jsx b/jarvis-studio-gui/src/components/AssistSheet.jsx
+index bfa68d9..4968e1c 100644
+--- a/jarvis-studio-gui/src/components/AssistSheet.jsx
++++ b/jarvis-studio-gui/src/components/AssistSheet.jsx
+@@ -11,10 +11,10 @@ import { useAndroidBack } from "../hooks/useAndroidBack";
+ import "./assist-sheet.css";
+ 
+ const TITLE = {
+-  listening: "Listening…",
+-  thinking: "Thinking…",
+-  working: "Working on it…",
+-  speaking: "Speaking",
++  listening: "Escuchando…",
++  thinking: "Pensando…",
++  working: "Trabajando en ello…",
++  speaking: "Hablando",
+ };
+ /** How long an answer stays up once JARVIS has finished saying it: at least this… */
+ export const CLOSE_AFTER_MS = 5000;
+@@ -33,7 +33,7 @@ const latest = (items, role) => [...items].reverse().find((m) => m.role === role
+ /** The answer in words. The sheet draws no chart, table or code: those are in the app. */
+ const replyLine = (reply) =>
+   plain(reply.text) ||
+-  (reply.streaming ? "…" : onlyVisual(reply.text) ? "Open JARVIS to see it." : "Done.");
++  (reply.streaming ? "…" : onlyVisual(reply.text) ? "Abre JARVIS para verlo." : "Done.");
+ /** The newest warning that wasn't already up when the sheet opened. */
+ const latestNew = (warnings, seen) => [...warnings].reverse().find((w) => !seen.has(w.id)) ?? null;
+ 
+@@ -95,7 +95,7 @@ export default function AssistSheet({
+     return () => clearTimeout(timer);
+   }, [answered, ask, replyText, touched, prompt, warning, status, onClose]);
+ 
+-  const title = TITLE[status] || (reply ? "" : "Ask me anything");
++  const title = TITLE[status] || (reply ? "" : "Pregúntame lo que quieras");
+   return (
+     <div className="as-root">
+       <button
+diff --git a/jarvis-studio-gui/src/components/AssistSheet.test.jsx b/jarvis-studio-gui/src/components/AssistSheet.test.jsx
+index cc635d2..f1e2ab3 100644
+--- a/jarvis-studio-gui/src/components/AssistSheet.test.jsx
++++ b/jarvis-studio-gui/src/components/AssistSheet.test.jsx
+@@ -27,7 +27,7 @@ it("shows only this request, then steps back once it has been answered", async (
+   await act(async () => {
+     view = create(sheet({ status: "listening", onClose }));
+   });
+-  expect(text()).toContain("Listening…");
++  expect(text()).toContain("Escuchando…");
+   expect(text()).not.toContain("An earlier answer");
+   await act(async () => view.update(sheet({ status: "thinking", onClose })));
+   await act(async () => view.update(sheet({ status: "speaking", messages: answer, onClose })));
+@@ -53,7 +53,7 @@ it("points at the app for an answer it can't show, and never shows its JSON", as
+   const table = '[TABLE]{"columns":["Fruit"],"rows":[["Apples"]]}[/TABLE]';
+   for (const only of [table, "```js\nconst a = 1;\n```"]) {
+     const shown = await replied({ role: "jarvis", text: only });
+-    expect(shown).toContain("Open JARVIS to see it.");
++    expect(shown).toContain("Abre JARVIS para verlo.");
+     expect(shown).not.toContain("Fruit");
+   }
+   expect(await replied({ role: "jarvis", text: `Here you go.\n${table}` })).toContain(
+diff --git a/jarvis-studio-gui/src/components/BootOverlay.jsx b/jarvis-studio-gui/src/components/BootOverlay.jsx
+index 17b3636..dec738f 100644
+--- a/jarvis-studio-gui/src/components/BootOverlay.jsx
++++ b/jarvis-studio-gui/src/components/BootOverlay.jsx
+@@ -39,35 +39,35 @@ function bootRows({ localAssistant, mounted, linked, configured, connected }) {
+   const rows = [
+     {
+       id: "core",
+-      name: "Core",
++      name: "Núcleo",
+       done: core,
+       failed: !core,
+-      doneText: "Online",
++      doneText: "En línea",
+       detail: core && bootTimes.coreMs != null ? `${bootTimes.coreMs} ms` : "",
+     },
+-    { id: "ui", name: "Interface", done: mounted, doneText: "Ready" },
++    { id: "ui", name: "Interfaz", done: mounted, doneText: "Lista" },
+   ];
+   if (localAssistant) {
+     rows.push(
+       {
+         id: "keys",
+-        name: "Secure keys",
++        name: "Claves seguras",
+         done: configured,
+-        doneText: "Unlocked",
+-        workText: "Unlocking",
++        doneText: "Desbloqueadas",
++        workText: "Desbloqueando",
+       },
+-      { id: "brain", name: "Assistant", done: connected && configured, doneText: "Online" },
++      { id: "brain", name: "Asistente", done: connected && configured, doneText: "En línea" },
+     );
+   } else {
+     rows.push(
+       {
+         id: "link",
+-        name: "Backend link",
++        name: "Conexión interna",
+         done: linked,
+-        doneText: "Linked",
+-        workText: "Connecting",
++        doneText: "Conectado",
++        workText: "Conectando",
+       },
+-      { id: "config", name: "Configuration", done: configured, doneText: "Loaded" },
++      { id: "config", name: "Configuración", done: configured, doneText: "Cargada" },
+     );
+   }
+   let current = false;
+@@ -81,7 +81,7 @@ function bootRows({ localAssistant, mounted, linked, configured, connected }) {
+   });
+ }
+ 
+-const STATE_TEXT = { wait: "Standby", work: "Checking", fail: "Failed" };
++const STATE_TEXT = { wait: "En espera", work: "Revisando", fail: "Falló" };
+ 
+ function BootRing({ pet, mood }) {
+   return (
+@@ -170,10 +170,10 @@ export default function BootOverlay({
+           JARVIS
+         </h1>
+         <p className="boot-kicker" role="status">
+-          {complete ? "All systems online" : attention ? "Connection needs attention" : "Starting"}
++          {complete ? "Todos los sistemas en línea" : attention ? "Revisa la conexión" : "Iniciando"}
+         </p>
+       </div>
+-      <ol className="boot-list" aria-label="Startup checks">
++      <ol className="boot-list" aria-label="Comprobaciones de inicio">
+         {rows.map((row, i) => (
+           <li key={row.id} className={`boot-row is-${row.state}`} style={{ "--i": i }}>
+             <span className="boot-row-mark" aria-hidden="true" />
+@@ -196,21 +196,21 @@ export default function BootOverlay({
+         <div className="boot-help">
+           <p className="boot-sub">
+             {!attention
+-              ? "Still starting…"
++              ? "Sigue iniciando…"
+               : localAssistant
+-                ? "The local assistant could not finish startup. Retry or use reading and steps."
+-                : "The desktop backend has not connected. You can retry or use local activities."}
++                ? "El asistente local no terminó de iniciar. Reintenta o usa la lectura y los pasos."
++                : "El servicio de escritorio no se conectó. Puedes reintentar o usar las actividades locales."}
+           </p>
+           <div className="boot-actions">
+             <button type="button" className="setup-retry" onClick={onContinue}>
+-              Continue with local features
++              Continuar con funciones locales
+             </button>
+             <button type="button" className="setup-retry" onClick={() => window.location.reload()}>
+-              Retry startup
++              Reintentar inicio
+             </button>
+           </div>
+           <details className="setup-foot">
+-            <summary>Connection help</summary>
++            <summary>Ayuda de conexión</summary>
+             <p>
+               {localAssistant
+                 ? "The assistant runs in this app. Retry startup if local configuration could not load; you can still use reading and steps."
+diff --git a/jarvis-studio-gui/src/components/ChatToolActivity.jsx b/jarvis-studio-gui/src/components/ChatToolActivity.jsx
+index 6b3c338..1a50129 100644
+--- a/jarvis-studio-gui/src/components/ChatToolActivity.jsx
++++ b/jarvis-studio-gui/src/components/ChatToolActivity.jsx
+@@ -3,14 +3,14 @@ import { LIVE_TOOL_STATES } from "../hooks/chatToolActivity";
+ import "./chat-tool-activity.css";
+ 
+ const LABELS = {
+-  queued: "Queued",
+-  running: "Running",
+-  waiting_for_approval: "Waiting for approval",
+-  completed: "Completed",
+-  failed: "Failed",
+-  stopped: "Stopped",
+-  unconfirmed: "Unconfirmed",
+-  not_run: "Not run",
++  queued: "En cola",
++  running: "En curso",
++  waiting_for_approval: "Esperando aprobación",
++  completed: "Completado",
++  failed: "Falló",
++  stopped: "Detenido",
++  unconfirmed: "Sin confirmar",
++  not_run: "No ejecutado",
+ };
+ const ICONS = {
+   queued: "○",
+@@ -100,15 +100,15 @@ export default function ChatToolActivity({ rows = [], finished = false, onOpenTa
+                         <span>
+                           {
+                             {
+-                              plan: "Plan received",
+-                              tap: "Tap step",
+-                              type: "Text entry step",
+-                              scroll: "Scroll step",
+-                              open: "Navigation step",
+-                              search: "Search step",
+-                              wait: "Wait step",
+-                              check: "Check step",
+-                              step: "Task step",
++                              plan: "Plan recibido",
++                              tap: "Paso de toque",
++                              type: "Paso de escritura",
++                              scroll: "Paso de desplazamiento",
++                              open: "Paso de navegación",
++                              search: "Paso de búsqueda",
++                              wait: "Paso de espera",
++                              check: "Paso de revisión",
++                              step: "Paso de la tarea",
+                             }[step.kind]
+                           }
+                         </span>
+diff --git a/jarvis-studio-gui/src/components/ChatToolActivity.test.jsx b/jarvis-studio-gui/src/components/ChatToolActivity.test.jsx
+index ddb4409..5fdba0a 100644
+--- a/jarvis-studio-gui/src/components/ChatToolActivity.test.jsx
++++ b/jarvis-studio-gui/src/components/ChatToolActivity.test.jsx
+@@ -21,7 +21,7 @@ it("opens live calls, shows tool names/details, then collapses successful work a
+   });
+   expect(view.root.findByType("button").props["aria-expanded"]).toBe(true);
+   expect(words(view.toJSON())).toContain("web_search");
+-  expect(words(view.toJSON())).toContain("Running");
++  expect(words(view.toJSON())).toContain("En curso");
+   expect(view.root.findByType("details").findAllByType("dd")).toHaveLength(3);
+   await act(async () => {
+     view.update(<ChatToolActivity rows={[row("a", "completed")]} finished />);
+@@ -49,8 +49,8 @@ it("keeps failures and uncertain results visible even when the section is collap
+     view.root.findByType("button").props.onClick();
+   });
+   expect(view.root.findAllByType("li")).toHaveLength(2);
+-  expect(words(view.toJSON())).toContain("Unconfirmed");
+-  expect(words(view.toJSON())).toContain("Not run");
++  expect(words(view.toJSON())).toContain("Sin confirmar");
++  expect(words(view.toJSON())).toContain("No ejecutado");
+   await act(async () => view.unmount());
+ });
+ it("preserves a manual collapse while more live calls arrive", async () => {
+@@ -90,7 +90,7 @@ it("groups child tools and reported task steps under their parent with existing
+   });
+   const rootList = view.root.findAllByProps({ className: "chat-tools-list" })[0];
+   expect(rootList.children).toHaveLength(1);
+-  expect(words(view.toJSON())).toContain("Tap step");
++  expect(words(view.toJSON())).toContain("Paso de toque");
+   expect(words(view.toJSON())).toContain("Reportado");
+   const buttons = view.root.findAllByType("button");
+   await act(async () => buttons.find((b) => words(b) === "Ver tareas").props.onClick());
+diff --git a/jarvis-studio-gui/src/components/TaskPasskeyPrompt.jsx b/jarvis-studio-gui/src/components/TaskPasskeyPrompt.jsx
+index 39b97c7..c859bb3 100644
+--- a/jarvis-studio-gui/src/components/TaskPasskeyPrompt.jsx
++++ b/jarvis-studio-gui/src/components/TaskPasskeyPrompt.jsx
+@@ -5,21 +5,21 @@ export default function TaskPasskeyPrompt({ request, onRespond }) {
+   const [passkey, setPasskey] = useState("");
+   const cancel = () => { setPasskey(""); onRespond(null); };
+   return (
+-    <Sheet open className="sp--assist-keep" title="Enter laptop task passkey" onClose={cancel}>
++    <Sheet open className="sp--assist-keep" title="Ingresa la clave de tareas de la laptop" onClose={cancel}>
+       <form className="sp-sheet" onSubmit={(event) => {
+         event.preventDefault();
+         if (onRespond(passkey)) setPasskey("");
+       }}>
+-        <p className="sp-lede">Enter the passkey you set on your laptop for this task.</p>
++        <p className="sp-lede">Ingresa la clave que definiste en tu laptop para esta tarea.</p>
+         <p>{request.goal}</p>
+-        <Field label="Laptop task passkey" hint="Required for each new phone task. This phone does not save it.">
++        <Field label="Clave de tareas de la laptop" hint="Se pide en cada tarea nueva. Este teléfono no la guarda.">
+           <input className="sp-input" type="password" value={passkey}
+             autoComplete="off" autoCapitalize="none" spellCheck={false}
+             minLength={8} maxLength={128} required autoFocus
+-            aria-label="Laptop task passkey" onChange={(event) => setPasskey(event.target.value)} />
++            aria-label="Clave de tareas de la laptop" onChange={(event) => setPasskey(event.target.value)} />
+         </Field>
+-        <button className="sp-btn" type="submit" disabled={passkey.length < 8}>Continue</button>
+-        <button className="sp-btn sp-btn--ghost" type="button" onClick={cancel}>Cancel task</button>
++        <button className="sp-btn" type="submit" disabled={passkey.length < 8}>Continuar</button>
++        <button className="sp-btn sp-btn--ghost" type="button" onClick={cancel}>Cancelar tarea</button>
+       </form>
+     </Sheet>
+   );
+diff --git a/jarvis-studio-gui/src/components/UpdateDialog.jsx b/jarvis-studio-gui/src/components/UpdateDialog.jsx
+index c046e28..05f7f71 100644
+--- a/jarvis-studio-gui/src/components/UpdateDialog.jsx
++++ b/jarvis-studio-gui/src/components/UpdateDialog.jsx
+@@ -42,33 +42,33 @@ export default function UpdateDialog({ updater }) {
+         <header className="update-header">
+           <span className="update-symbol"><Icon name="download" size={25} /></span>
+           <span className="update-kicker">JARVIS UPDATES</span>
+-          <button className="update-close" type="button" aria-label="Remind me tomorrow" onClick={close}><Icon name="close" size={20} /></button>
++          <button className="update-close" type="button" aria-label="Recordarme mañana" onClick={close}><Icon name="close" size={20} /></button>
+         </header>
+         <div className="update-content">
+-          <h2 id="update-title">{release ? "A new update is available" : busy ? "Checking for updates…" : state.error ? "Couldn't check for updates" : "You're up to date"}</h2>
++          <h2 id="update-title">{release ? "Hay una actualización disponible" : busy ? "Buscando actualizaciones…" : state.error ? "No se pudo buscar actualizaciones" : "Tienes la última versión"}</h2>
+           <p id="update-description" className="update-meta">
+-            {release ? <>JARVIS {release.versionName}{release.channel === "beta" && <span className="update-beta">Beta</span>}{release.asset && ` · ${formatUpdateBytes(release.asset.size)}`}</> : `Installed: JARVIS ${state.currentVersion || "…"}`}
++            {release ? <>JARVIS {release.versionName}{release.channel === "beta" && <span className="update-beta">Beta</span>}{release.asset && ` · ${formatUpdateBytes(release.asset.size)}`}</> : `Instalada: JARVIS ${state.currentVersion || "…"}`}
+           </p>
+           {release && <>
+             <h3>{featureSummary(features)}</h3>
+             <ul className="update-features">{highlights.map((item) => <li key={item.id}><Icon name="spark" size={17} /><div><strong>{item.title}</strong>{item.description && <p>{item.description}</p>}</div></li>)}</ul>
+-            {(features.length > 4 || fixes.length > 0) && <button className="update-link" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? "Show highlights" : "See all changes"}</button>}
+-            {expanded && fixes.length > 0 && <><h3>Fixes and improvements</h3><ul className="update-fixes">{fixes.map((item) => <li key={item.id}><strong>{item.title}</strong>{item.description && <p>{item.description}</p>}</li>)}</ul></>}
+-            {release.legacy && <p className="update-note">This release uses the original download page. Future releases include feature highlights and downloads inside JARVIS.</p>}
+-            {release.incompatible && <p className="update-note">This release doesn't support your device or Android version.</p>}
++            {(features.length > 4 || fixes.length > 0) && <button className="update-link" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? "Ver lo destacado" : "Ver todos los cambios"}</button>}
++            {expanded && fixes.length > 0 && <><h3>Correcciones y mejoras</h3><ul className="update-fixes">{fixes.map((item) => <li key={item.id}><strong>{item.title}</strong>{item.description && <p>{item.description}</p>}</li>)}</ul></>}
++            {release.legacy && <p className="update-note">Esta versión usa la página de descarga original. Las próximas mostrarán las novedades y se descargarán dentro de JARVIS.</p>}
++            {release.incompatible && <p className="update-note">Esta versión no es compatible con tu equipo o tu versión de Android.</p>}
+           </>}
+-          {downloading && <div className="update-transfer"><div className="update-progress" role="progressbar" aria-label="Update download" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress ?? undefined}><span style={{ width: `${progress ?? 0}%` }} /></div><p>{progress === null ? "Waiting for network…" : `${progress}% · ${formatUpdateBytes(state.downloaded)} of ${formatUpdateBytes(state.total)}`}</p></div>}
+-          {ready && <p className="update-note">{state.phase === "awaiting_permission" ? "Allow JARVIS to install updates in Android settings, then tap Install update again." : "Download verified. Android will ask you to confirm installation."}</p>}
+-          {installing && <p className="update-note">Continue in Android's installer. If JARVIS is in the background, tap the installation notification.</p>}
++          {downloading && <div className="update-transfer"><div className="update-progress" role="progressbar" aria-label="Descarga de la actualización" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress ?? undefined}><span style={{ width: `${progress ?? 0}%` }} /></div><p>{progress === null ? "Esperando conexión…" : `${progress}% · ${formatUpdateBytes(state.downloaded)} de ${formatUpdateBytes(state.total)}`}</p></div>}
++          {ready && <p className="update-note">{state.phase === "awaiting_permission" ? "Permite que JARVIS instale actualizaciones en los ajustes de Android y vuelve a tocar Instalar actualización." : "Descarga verificada. Android te pedirá confirmar la instalación."}</p>}
++          {installing && <p className="update-note">Continúa en el instalador de Android. Si JARVIS está en segundo plano, toca la notificación de instalación.</p>}
+           <div aria-live="polite">{state.error && <p className="update-error" role="alert">{state.error}</p>}</div>
+-          {!release && Boolean(state.retryAt) && <p className="update-note">Next retry after {new Date(state.retryAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.</p>}
++          {!release && Boolean(state.retryAt) && <p className="update-note">Próximo intento después de las {new Date(state.retryAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.</p>}
+         </div>
+         <footer className="update-actions">
+-          {release && !release.incompatible && !release.legacy && !downloading && !installing && <button className="update-primary" type="button" disabled={busy} onClick={() => void act(ready ? "install" : "download")}>{busy ? "Please wait…" : ready ? "Install update" : "Download update"}</button>}
+-          {release?.legacy && <button className="update-primary" type="button" onClick={() => void invoke("plugin:phone|open_url", { url: release.url }).catch(() => {})}>View release</button>}
+-          {downloading && <button className="update-secondary" type="button" disabled={busy} onClick={() => void act("cancel")}>Cancel download</button>}
+-          {release ? <div className="update-secondary-actions"><button type="button" onClick={close}>{downloading ? "Continue in background" : "Remind me tomorrow"}</button><button type="button" onClick={skip}>Skip this version</button></div> : <button className="update-primary" type="button" onClick={close}>Done</button>}
+-          {release && state.currentVersion && <p className="update-installed">Currently installed: {state.currentVersion}</p>}
++          {release && !release.incompatible && !release.legacy && !downloading && !installing && <button className="update-primary" type="button" disabled={busy} onClick={() => void act(ready ? "install" : "download")}>{busy ? "Espera…" : ready ? "Instalar actualización" : "Descargar actualización"}</button>}
++          {release?.legacy && <button className="update-primary" type="button" onClick={() => void invoke("plugin:phone|open_url", { url: release.url }).catch(() => {})}>Ver versión</button>}
++          {downloading && <button className="update-secondary" type="button" disabled={busy} onClick={() => void act("cancel")}>Cancelar descarga</button>}
++          {release ? <div className="update-secondary-actions"><button type="button" onClick={close}>{downloading ? "Seguir en segundo plano" : "Recordarme mañana"}</button><button type="button" onClick={skip}>Omitir esta versión</button></div> : <button className="update-primary" type="button" onClick={close}>Listo</button>}
++          {release && state.currentVersion && <p className="update-installed">Versión instalada: {state.currentVersion}</p>}
+         </footer>
+       </section>
+     </div>, document.body,
+diff --git a/jarvis-studio-gui/src/components/UpdateDialog.test.jsx b/jarvis-studio-gui/src/components/UpdateDialog.test.jsx
+index 44140e9..74f3dec 100644
+--- a/jarvis-studio-gui/src/components/UpdateDialog.test.jsx
++++ b/jarvis-studio-gui/src/components/UpdateDialog.test.jsx
+@@ -12,7 +12,7 @@ it("renders authored feature counts and expands all changes", async () => {
+   await act(async () => { view = create(<UpdateDialog updater={updater()} />); });
+   expect(JSON.stringify(view.toJSON())).toContain("5 new features");
+   expect(JSON.stringify(view.toJSON())).not.toContain("Feature 4");
+-  const expand = view.root.findAllByType("button").find((item) => item.children.includes("See all changes"));
++  const expand = view.root.findAllByType("button").find((item) => item.children.includes("Ver todos los cambios"));
+   await act(async () => expand.props.onClick());
+   expect(JSON.stringify(view.toJSON())).toContain("Feature 4");
+   expect(JSON.stringify(view.toJSON())).toContain("Reconnect reliably");
+@@ -20,12 +20,12 @@ it("renders authored feature counts and expands all changes", async () => {
+ it("offers installation only after verification and shows download progress", async () => {
+   const current = updater("ready");
+   await act(async () => { view = create(<UpdateDialog updater={current} />); });
+-  const install = view.root.findAllByType("button").find((item) => item.children.includes("Install update"));
++  const install = view.root.findAllByType("button").find((item) => item.children.includes("Instalar actualización"));
+   await act(async () => install.props.onClick());
+   expect(current.act).toHaveBeenCalledWith("install");
+   await act(async () => view.update(<UpdateDialog updater={{ ...current, state: { ...current.state, phase: "downloading", downloaded: 50, total: 100 } }} />));
+   expect(view.root.findByProps({ role: "progressbar" }).props["aria-valuenow"]).toBe(50);
+-  expect(JSON.stringify(view.toJSON())).not.toContain("Install update");
++  expect(JSON.stringify(view.toJSON())).not.toContain("Instalar actualización");
+ });
+ it("uses fix-only wording without inventing new features", async () => {
+   const current = updater(); current.state.release = { ...release, features: [] };
+diff --git a/jarvis-studio-gui/src/components/customerReview.test.jsx b/jarvis-studio-gui/src/components/customerReview.test.jsx
+index 6a74570..4831769 100644
+--- a/jarvis-studio-gui/src/components/customerReview.test.jsx
++++ b/jarvis-studio-gui/src/components/customerReview.test.jsx
+@@ -302,11 +302,11 @@ it("renders live tool activity inside the matching chat reply and retains it wit
+     { id: "reply", role: "jarvis", text: "", finalized: false, toolActivity: [call] }];
+   const view = await render(<ChatOverlay open status="thinking" messages={messages} />);
+   expect(text(view.root)).toContain("set_timer");
+-  expect(text(view.root)).toContain("Running");
++  expect(text(view.root)).toContain("En curso");
+   await act(async () => view.update(<ChatOverlay open status="idle" messages={[messages[0],
+     { ...messages[1], text: "Clock opened; check the timer.", finalized: true,
+       toolActivity: [{ ...call, state: "unconfirmed", elapsedMs: 800 }] }]} />));
+-  expect(text(view.root)).toContain("Unconfirmed");
++  expect(text(view.root)).toContain("Sin confirmar");
+   expect(text(view.root)).toContain("Clock opened; check the timer.");
+   expect(view.root.findAllByProps({ "aria-label": "Herramientas usadas" })).toHaveLength(1);
+   await act(async () => view.unmount());
+diff --git a/jarvis-studio-gui/src/components/startup.test.jsx b/jarvis-studio-gui/src/components/startup.test.jsx
+index 6823ae9..cc7d8a4 100644
+--- a/jarvis-studio-gui/src/components/startup.test.jsx
++++ b/jarvis-studio-gui/src/components/startup.test.jsx
+@@ -51,7 +51,7 @@ it("offers startup recovery before a backend connection exists", async () => {
+   vi.useRealTimers();
+   const buttons = renderer.root.findAllByType("button");
+   expect(buttons.map((button) => button.children.join(""))).toContain(
+-    "Retry startup",
++    "Reintentar inicio",
+   );
+   await act(async () => {
+     buttons[0].props.onClick();
+@@ -69,12 +69,12 @@ it("reports only the startup steps that have happened, then leaves", async () =>
+     vi.advanceTimersByTime(10);
+   });
+   // The core and the interface are up; the keys aren't, so nothing claims the assistant.
+-  expect(text()).toContain("Unlocking");
+-  expect(text()).not.toContain("All systems online");
++  expect(text()).toContain("Desbloqueando");
++  expect(text()).not.toContain("Todos los sistemas en línea");
+   await act(async () => {
+     renderer.update(<BootOverlay connected configured localAssistant />);
+   });
+-  expect(text()).toContain("All systems online");
++  expect(text()).toContain("Todos los sistemas en línea");
+   await act(async () => {
+     vi.advanceTimersByTime(1000);
+   });
+diff --git a/jarvis-studio-gui/src/hud/PhoneHome.jsx b/jarvis-studio-gui/src/hud/PhoneHome.jsx
+index 88f96e8..07c881c 100644
+--- a/jarvis-studio-gui/src/hud/PhoneHome.jsx
++++ b/jarvis-studio-gui/src/hud/PhoneHome.jsx
+@@ -362,7 +362,7 @@ export function Composer({
+             title="Más"
+             onClose={closeMenu}
+             onBack={page ? () => setPage(null) : undefined}
+-            backLabel="Routines"
++            backLabel="Rutinas"
+             className="mobile-tools-sheet"
+           >
+             {page === "routines" ? (
+@@ -433,7 +433,7 @@ export function Composer({
+                 >
+                   <Icon name="play" size={20} />
+                   <span className="mobile-tools-item__text">
+-                    <span>Routines</span>
++                    <span>Rutinas</span>
+                     <small>
+                       {more.routines.length
+                         ? `${more.routines.length} guardadas, un toque para ejecutar`
+diff --git a/jarvis-studio-gui/src/hud/PhoneHome.test.jsx b/jarvis-studio-gui/src/hud/PhoneHome.test.jsx
+index 28250f6..d0713df 100644
+--- a/jarvis-studio-gui/src/hud/PhoneHome.test.jsx
++++ b/jarvis-studio-gui/src/hud/PhoneHome.test.jsx
+@@ -188,12 +188,12 @@ it("the + holds a photo, a web search for the next request, and the routines on
+   await open();
+   expect(button(/Short replies/)).toBeUndefined();
+   expect(button(/Movie night/)).toBeUndefined(); // routines are a page of their own
+-  await act(async () => button(/^Routines/).props.onClick());
++  await act(async () => button(/^Rutinas/).props.onClick());
+   await act(async () => button(/Movie night/).props.onClick());
+   expect(more.runRoutine).toHaveBeenCalledWith("movie night");
+   await open();
+   expect(button(/Movie night/)).toBeUndefined(); // reopening starts on the menu again
+-  await act(async () => button(/^Routines/).props.onClick());
++  await act(async () => button(/^Rutinas/).props.onClick());
+   await act(async () => button(/Editar rutinas/).props.onClick());
+   expect(more.onOpenIdeas).toHaveBeenCalledOnce();
+ 
+@@ -261,7 +261,7 @@ it("shows the tools a reply uses on the home, running and then failed", async ()
+   await act(async () => view.update(home({ messages: [ask, running] })));
+   expect(text(view)).toContain("Herramientas usadas");
+   expect(text(view)).toContain("make_artifact");
+-  expect(text(view)).toContain("Running");
++  expect(text(view)).toContain("En curso");
+   expect(text(view)).toContain("Trabajando en ello…"); // still waiting for the words
+   // The brain says "thinking" while a tool runs: the row above is running, so it's working
+   // (device run 2026-12-17).
+@@ -285,7 +285,7 @@ it("shows the tools a reply uses on the home, running and then failed", async ()
+   };
+   await act(async () => view.update(home({ status: "idle", messages: [ask, failed] })));
+   expect(text(view)).toContain("send_message");
+-  expect(text(view)).toContain("Failed");
++  expect(text(view)).toContain("Falló");
+   expect(text(view)).toContain("I couldn't send it.");
+   expect(text(view)).not.toContain("Pensando…");
+ 
+diff --git a/jarvis-studio-gui/src/hud/homeData.js b/jarvis-studio-gui/src/hud/homeData.js
+index 50adcc2..d4ffcc4 100644
+--- a/jarvis-studio-gui/src/hud/homeData.js
++++ b/jarvis-studio-gui/src/hud/homeData.js
+@@ -4,11 +4,11 @@
+ import { SKY_CODES, STORM_CODES } from "../brain/wmoCodes";
+ 
+ const PC_READOUT = {
+-  idle: ["Not paired", "off"],
+-  connecting: ["Connecting…", "off"],
+-  online: ["Online", "on"],
+-  offline: ["Offline", "off"],
+-  unauthorized: ["Pairing rejected", "warn"],
++  idle: ["Sin vincular", "off"],
++  connecting: ["Conectando…", "off"],
++  online: ["En línea", "on"],
++  offline: ["Sin conexión", "off"],
++  unauthorized: ["Vinculación rechazada", "warn"],
+ };
+ 
+ /** Under this, on battery, the 3D background stops drawing (the HUD's other motion stays). */
+@@ -50,14 +50,14 @@ export function readinessRows({
+     {
+       icon: "mic",
+       label: "Voz",
+-      value: wake ? "Wake word on" : "Mic button only",
++      value: wake ? "Activación por voz" : "Solo botón de micrófono",
+       tone: wake ? "on" : "off",
+       onClick: () => onOpenSettings("voice"),
+     },
+     {
+       icon: "hand",
+       label: "Control de apps",
+-      value: appControlOn == null ? "Checking…" : appControlOn ? "On" : "Off, tap to allow",
++      value: appControlOn == null ? "Revisando…" : appControlOn ? "Activado" : "Desactivado, toca para permitir",
+       tone: appControlOn ? "on" : appControlOn === false ? "warn" : "off",
+       onClick: onOpenAppControl,
+       need: "El control de apps está apagado",
+@@ -67,9 +67,9 @@ export function readinessRows({
+       icon: "spark",
+       label: "Modelo",
+       value: noProvider
+-        ? "No AI provider"
++        ? "Sin proveedor de IA"
+         : offline
+-          ? "Offline"
++          ? "Sin conexión"
+           : pinned || (ranked ? `Auto · ${ranked} models` : "Auto"),
+       // Only "warn" rows reach the home screen (the phone's notes, the Needs-you card).
+       tone: noProvider || offline ? "warn" : "on",
+@@ -92,7 +92,7 @@ export function readinessRows({
+     {
+       icon: "tv",
+       label: "TV",
+-      value: tvConfig ? tvConfig.model || "Set up" : "Not set up",
++      value: tvConfig ? tvConfig.model || "Configurada" : "Sin configurar",
+       tone: tvConfig ? "on" : "off",
+       onClick: onOpenRemote,
+     },
+diff --git a/jarvis-studio-gui/src/hud/homeData.test.js b/jarvis-studio-gui/src/hud/homeData.test.js
+index 2cf4c68..a8dee1d 100644
+--- a/jarvis-studio-gui/src/hud/homeData.test.js
++++ b/jarvis-studio-gui/src/hud/homeData.test.js
+@@ -27,7 +27,7 @@ const rows = (sysInfo, extra = {}) =>
+   );
+ 
+ it("says when there's no AI provider, and only once the keys have been read", () => {
+-  expect(rows({ needs_setup: true }).Modelo).toMatchObject({ value: "No AI provider", tone: "warn" });
++  expect(rows({ needs_setup: true }).Modelo).toMatchObject({ value: "Sin proveedor de IA", tone: "warn" });
+   const open = vi.fn();
+   rows({ needs_setup: true }, { onOpenSettings: open }).Modelo.onClick();
+   expect(open).toHaveBeenCalledWith("keys");
+@@ -40,7 +40,7 @@ it("says offline instead of a model count that can't answer", () => {
+   expect(rows(sys).Modelo).toMatchObject({ value: "Auto · 3 models", tone: "on" });
+   const net = vi.fn();
+   const off = rows(sys, { offline: true, onOpenNetwork: net }).Modelo;
+-  expect(off).toMatchObject({ value: "Offline", tone: "warn", go: "Wi-Fi" });
++  expect(off).toMatchObject({ value: "Sin conexión", tone: "warn", go: "Wi-Fi" });
+   expect(off.need).toMatch(/conexión/);
+   off.onClick();
+   expect(net).toHaveBeenCalled();
+@@ -51,9 +51,9 @@ it("only claims 'Hey Jarvis' when a key can transcribe it", () => {
+   expect(wakeActive({ wake_word: true, has_groq_key: true })).toBe(true);
+   expect(wakeActive({ has_vertex_sa: true })).toBe(true);
+   expect(wakeActive({ wake_word: false, has_groq_key: true })).toBe(false);
+-  expect(rows({ has_gemini_key: true }).Voz.value).toBe("Mic button only");
+-  expect(rows({ has_groq_key: true }).Voz.value).toBe("Wake word on");
+-  expect(rows({ has_groq_key: true, wake_word: false }).Voz.value).toBe("Mic button only");
++  expect(rows({ has_gemini_key: true }).Voz.value).toBe("Solo botón de micrófono");
++  expect(rows({ has_groq_key: true }).Voz.value).toBe("Activación por voz");
++  expect(rows({ has_groq_key: true, wake_word: false }).Voz.value).toBe("Solo botón de micrófono");
+ });
+ 
+ it("calls the battery low only when it's known, under 20% and not charging", () => {
