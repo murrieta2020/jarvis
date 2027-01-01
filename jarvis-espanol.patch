@@ -1,3 +1,381 @@
+diff --git a/jarvis-studio-gui/core/src/schedule/routines.rs b/jarvis-studio-gui/core/src/schedule/routines.rs
+index 63763bd..c6cbb50 100644
+--- a/jarvis-studio-gui/core/src/schedule/routines.rs
++++ b/jarvis-studio-gui/core/src/schedule/routines.rs
+@@ -651,7 +651,7 @@ pub fn routines_prompt_hint(names: &[String]) -> String {
+ 
+ /// The turn a run hands the brain.
+ pub fn routine_turn(name: &str, prompt: &str) -> String {
+-    format!("Run my routine “{name}”. Do these now with your tools, in order, and tell me what actually happened: {prompt}")
++    format!("Ejecuta mi rutina “{name}”. Haz esto ahora con tus herramientas, en orden, y dime qué pasó realmente: {prompt}")
+ }
+ 
+ /// The phone's clock: local dates, minutes since local midnight, the local `getDay()` and
+diff --git a/jarvis-studio-gui/core/src/setup.rs b/jarvis-studio-gui/core/src/setup.rs
+index 8672968..8ded7b0 100644
+--- a/jarvis-studio-gui/core/src/setup.rs
++++ b/jarvis-studio-gui/core/src/setup.rs
+@@ -130,12 +130,12 @@ fn permission(
+ ) -> Item {
+     match value {
+         Some(true) => item(id, Status::Ok, ok, ""),
+-        Some(false) => with(item(id, Status::Fix, denied.0, denied.1), action, "Allow"),
++        Some(false) => with(item(id, Status::Fix, denied.0, denied.1), action, "Permitir"),
+         None => item(
+             id,
+             Status::Unknown,
+             denied.0,
+-            "Not checked: the phone didn't say. Reopen JARVIS and check again.",
++            "Sin revisar: el teléfono no respondió. Vuelve a abrir JARVIS y revisa de nuevo.",
+         ),
+     }
+ }
+@@ -148,22 +148,22 @@ pub fn check(f: &Facts) -> Report {
+             item(
+                 "keys",
+                 Status::Ok,
+-                "An AI key is saved",
+-                "Test it to see which models answer.",
++                "Hay una clave de IA guardada",
++                "Pruébala para ver qué modelos responden.",
+             ),
+             "test",
+-            "Test",
++            "Probar",
+         )
+     } else {
+         with(
+             item(
+                 "keys",
+                 Status::Fix,
+-                "No AI key yet",
+-                "JARVIS needs one to think. A free Gemini key takes a minute.",
++                "Aún no hay clave de IA",
++                "JARVIS la necesita para pensar. Una clave gratis de Gemini toma un minuto.",
+             ),
+             "keys",
+-            "Add a key",
++            "Agregar clave",
+         )
+     });
+ 
+@@ -172,11 +172,11 @@ pub fn check(f: &Facts) -> Report {
+             item(
+                 "network",
+                 Status::Fix,
+-                "No internet connection",
+-                "Connect to Wi-Fi or mobile data: every answer needs the AI service.",
++                "Sin conexión a internet",
++                "Conéctate a Wi-Fi o datos móviles: cada respuesta necesita el servicio de IA.",
+             ),
+             "wifi",
+-            "Open Wi-Fi settings",
++            "Abrir ajustes de Wi-Fi",
+         ));
+     }
+ 
+@@ -184,52 +184,50 @@ pub fn check(f: &Facts) -> Report {
+         items.push(permission(
+             "accessibility",
+             f.accessibility,
+-            "App control is on",
++            "El control de apps está activado",
+             (
+-                "App control is off",
+-                "Without it JARVIS can't open apps, tap or type for you, or read the screen.",
++                "El control de apps está apagado",
++                "Sin esto JARVIS no puede abrir apps, tocar o escribir por ti, ni leer la pantalla.",
+             ),
+             "accessibility",
+         ));
+         let mic_why = if f.wake_word {
+-            "The wake word is on but can't hear anything, and the mic button won't work."
++            "La activación por voz está encendida pero no puede oír nada, y el botón del micrófono no funcionará."
+         } else {
+-            "The mic button won't work; typing still does."
++            "El botón del micrófono no funcionará; escribir sí."
+         };
+         items.push(permission(
+             "microphone",
+             f.microphone,
+-            "Microphone allowed",
+-            ("The microphone is blocked", mic_why),
++            "Micrófono permitido",
++            ("El micrófono está bloqueado", mic_why),
+             "app_permissions",
+         ));
+         let notes_why = if f.notifying > 0 {
+-            "Your timed routines and standing reminders come as notifications, and Android is \
+-             hiding them."
++            "Tus rutinas programadas y recordatorios llegan como notificaciones, y Android las está ocultando."
+         } else {
+-            "Reminders, task progress and the Stop button come as notifications, and Android \
+-             is hiding them."
++            "Los recordatorios, el avance de tareas y el botón Detener llegan como notificaciones, y Android las está ocultando."
+         };
+         items.push(permission(
+             "notifications",
+             f.notifications,
+-            "Notifications allowed",
+-            ("Notifications are blocked", notes_why),
++            "Notificaciones permitidas",
++            ("Las notificaciones están bloqueadas", notes_why),
+             "notifications",
+         ));
+         // Telegram is read over the network, not from notifications.
+         let needs_access = f.whatsapp || f.message_waiting > 0;
+         if needs_access || f.notification_access == Some(true) {
+             let why = match (f.whatsapp, f.message_waiting > 0) {
+-                (true, _) => "WhatsApp on the phone is on, but JARVIS can't see any messages.",
+-                (false, true) => "A standing reminder waits for a message JARVIS can't see.",
+-                _ => "JARVIS can't read your notifications when you ask.",
++                (true, _) => "WhatsApp en el teléfono está activado, pero JARVIS no puede ver los mensajes.",
++                (false, true) => "Un recordatorio espera un mensaje que JARVIS no puede ver.",
++                _ => "JARVIS no puede leer tus notificaciones cuando se lo pides.",
+             };
+             items.push(permission(
+                 "notification_access",
+                 f.notification_access,
+-                "Notification access is on",
+-                ("Notification access is off", why),
++                "El acceso a notificaciones está activado",
++                ("El acceso a notificaciones está apagado", why),
+                 "notification_access",
+             ));
+         }
+@@ -237,11 +235,10 @@ pub fn check(f: &Facts) -> Report {
+             items.push(permission(
+                 "calendar",
+                 f.calendar,
+-                "Calendar allowed",
++                "Calendario permitido",
+                 (
+-                    "Calendar access is off",
+-                    "Agenda items can't be added to your phone's calendar: JARVIS opens a draft \
+-                     for you instead.",
++                    "El acceso al calendario está apagado",
++                    "No se pueden agregar eventos al calendario del teléfono: en su lugar, JARVIS te abre un borrador.",
+                 ),
+                 "app_permissions",
+             ));
+@@ -251,37 +248,35 @@ pub fn check(f: &Facts) -> Report {
+                 item(
+                     "background",
+                     Status::Fix,
+-                    "Android may pause JARVIS",
+-                    "Battery saving can stop the wake word, phone tasks and reminders while \
+-                     JARVIS is in the background.",
++                    "Android podría pausar a JARVIS",
++                    "El ahorro de batería puede detener la activación por voz, las tareas y los recordatorios cuando JARVIS está en segundo plano.",
+                 ),
+                 "background",
+-                "Allow",
++                "Permitir",
+             )),
+             (Some(false), Some(true)) => {
+-                items.push(item("background", Status::Ok, "Runs in the background", ""))
++                items.push(item("background", Status::Ok, "Funciona en segundo plano", ""))
+             }
+             _ => items.push(item(
+                 "background",
+                 Status::Unknown,
+-                "Background running",
+-                "Not checked: the phone didn't say.",
++                "Funcionamiento en segundo plano",
++                "Sin revisar: el teléfono no respondió.",
+             )),
+         }
+         if f.home_waiting > 0 {
+             items.push(if f.homes > 0 {
+-                item("home_wifi", Status::Ok, "Home Wi-Fi is known", "")
++                item("home_wifi", Status::Ok, "El Wi-Fi de casa está registrado", "")
+             } else {
+                 with(
+                     item(
+                         "home_wifi",
+                         Status::Fix,
+-                        "JARVIS doesn't know your home Wi-Fi",
+-                        "Something waits for you to get home, and it can't happen yet. Tap \
+-                         this while you're at home, on your Wi-Fi.",
++                        "JARVIS no conoce el Wi-Fi de tu casa",
++                        "Algo espera a que llegues a casa y todavía no puede ocurrir. Toca esto cuando estés en casa, conectado a tu Wi-Fi.",
+                     ),
+                     "home_wifi",
+-                    "This Wi-Fi is home",
++                    "Este Wi-Fi es el de casa",
+                 )
+             });
+         }
+@@ -289,82 +284,82 @@ pub fn check(f: &Facts) -> Report {
+         items.push(item(
+             "phone",
+             Status::Unknown,
+-            "Phone permissions",
+-            "Not checked: this isn't the Android app, or it didn't answer.",
++            "Permisos del teléfono",
++            "Sin revisar: esta no es la app de Android o no respondió.",
+         ));
+     }
+ 
+     match f.pc_state.as_str() {
+         "" | "idle" => {}
+-        "online" => items.push(item("pc", Status::Ok, "Your PC is connected", "")),
++        "online" => items.push(item("pc", Status::Ok, "Tu PC está conectada", "")),
+         "connecting" => items.push(item(
+             "pc",
+             Status::Unknown,
+-            "Connecting to your PC",
+-            "Check again in a moment.",
++            "Conectando con tu PC",
++            "Revisa de nuevo en un momento.",
+         )),
+         "rejected" | "unauthorized" => items.push(with(
+             item(
+                 "pc",
+                 Status::Fix,
+-                "Your PC rejected the pairing",
+-                "Pair again from the PC's JARVIS.",
++                "Tu PC rechazó la vinculación",
++                "Vincula de nuevo desde JARVIS en la PC.",
+             ),
+             "pair",
+-            "Pair again",
++            "Vincular de nuevo",
+         )),
+         _ => items.push(item(
+             "pc",
+             Status::Unknown,
+-            "Your PC is offline",
+-            "It may be asleep or off; JARVIS can wake it if Wake-on-LAN is set up.",
++            "Tu PC está desconectada",
++            "Puede estar suspendida o apagada; JARVIS puede encenderla si Wake-on-LAN está configurado.",
+         )),
+     }
+ 
+     if f.telegram {
+         items.push(match f.telegram_state.as_str() {
+-            "ok" => item("telegram", Status::Ok, "Telegram bot is connected", ""),
++            "ok" => item("telegram", Status::Ok, "El bot de Telegram está conectado", ""),
+             "unauthorized" => with(
+                 item(
+                     "telegram",
+                     Status::Fix,
+-                    "Telegram refused the bot token",
+-                    "The token is wrong or was revoked: get a new one from @BotFather.",
++                    "Telegram rechazó el token del bot",
++                    "El token es incorrecto o fue anulado: pide uno nuevo a @BotFather.",
+                 ),
+                 "telegram",
+-                "Open Telegram settings",
++                "Abrir ajustes de Telegram",
+             ),
+             "no_token" => with(
+                 item(
+                     "telegram",
+                     Status::Fix,
+-                    "Telegram has no bot token",
+-                    "Make a bot with @BotFather and paste its token.",
++                    "Falta el token del bot de Telegram",
++                    "Crea un bot con @BotFather y pega su token.",
+                 ),
+                 "telegram",
+-                "Open Telegram settings",
++                "Abrir ajustes de Telegram",
+             ),
+             "conflict" => with(
+                 item(
+                     "telegram",
+                     Status::Fix,
+-                    "Another program reads the Telegram bot",
+-                    "Only one program can read a bot: stop the other, or give JARVIS its own bot.",
++                    "Otro programa está leyendo el bot de Telegram",
++                    "Solo un programa puede leer un bot: detén el otro o dale a JARVIS su propio bot.",
+                 ),
+                 "telegram",
+-                "Open Telegram settings",
++                "Abrir ajustes de Telegram",
+             ),
+             "offline" => item(
+                 "telegram",
+                 Status::Unknown,
+-                "Telegram can't be reached",
+-                "It retries on its own once the phone is online.",
++                "No se puede conectar con Telegram",
++                "Reintenta solo cuando el teléfono tenga conexión.",
+             ),
+             _ => item(
+                 "telegram",
+                 Status::Unknown,
+-                "Telegram bot",
+-                "Not checked yet: it connects within a minute of being turned on.",
++                "Bot de Telegram",
++                "Aún sin revisar: se conecta un minuto después de activarlo.",
+             ),
+         });
+     }
+@@ -378,13 +373,12 @@ pub fn check(f: &Facts) -> Report {
+     let fixes = items.iter().filter(|i| i.status == Status::Fix).count();
+     let unknown = items.iter().filter(|i| i.status == Status::Unknown).count();
+     let summary = match (fixes, unknown) {
+-        (0, 0) => "Everything checks out.".to_owned(),
++        (0, 0) => "Todo está en orden.".to_owned(),
+         (0, n) => format!(
+-            "Nothing needs you. {n} thing{} couldn't be checked.",
+-            if n == 1 { "" } else { "s" }
++            "Nada pendiente de tu parte. Quedan cosas sin revisar: {n}."
+         ),
+-        (1, _) => "One thing needs you.".to_owned(),
+-        (n, _) => format!("{n} things need you."),
++        (1, _) => "Hay una cosa pendiente.".to_owned(),
++        (n, _) => format!("Hay {n} cosas pendientes."),
+     };
+     Report {
+         items,
+@@ -426,7 +420,7 @@ mod tests {
+     fn a_healthy_phone_checks_out() {
+         let r = check(&healthy());
+         assert_eq!(r.fixes, 0);
+-        assert_eq!(r.summary, "Everything checks out.");
++        assert_eq!(r.summary, "Todo está en orden.");
+         assert!(ids(&r, Status::Unknown).is_empty());
+     }
+ 
+@@ -445,7 +439,7 @@ mod tests {
+             ..healthy()
+         };
+         let r = check(&f);
+-        assert_eq!(r.summary, "7 things need you.");
++        assert_eq!(r.summary, "Hay 7 cosas pendientes.");
+         let fixes: Vec<(&str, &str)> = r
+             .items
+             .iter()
+@@ -465,7 +459,7 @@ mod tests {
+             ]
+         );
+         let mic = r.items.iter().find(|i| i.id == "microphone");
+-        assert!(mic.is_some_and(|i| i.detail.contains("wake word is on")));
++        assert!(mic.is_some_and(|i| i.detail.contains("activación por voz está encendida")));
+     }
+ 
+     #[test]
+@@ -481,7 +475,7 @@ mod tests {
+             ids(&r, Status::Unknown),
+             vec!["accessibility", "background"]
+         );
+-        assert!(r.summary.contains("2 things couldn't be checked"));
++        assert!(r.summary.contains("cosas sin revisar: 2"));
+         let off = check(&Facts {
+             native: false,
+             ..healthy()
+@@ -508,7 +502,7 @@ mod tests {
+             telegram_state: "unauthorized".into(),
+             ..healthy()
+         });
+-        assert_eq!(r.summary, "One thing needs you.");
++        assert_eq!(r.summary, "Hay una cosa pendiente.");
+         // Telegram is read over the network: notification access is no business of its.
+         for state in ["no_token", "conflict"] {
+             let r = check(&Facts {
 diff --git a/jarvis-studio-gui/src-tauri/tauri-plugin-phone/android/src/main/java/OperatorCore.kt b/jarvis-studio-gui/src-tauri/tauri-plugin-phone/android/src/main/java/OperatorCore.kt
 index 25f2ebd..1da9115 100644
 --- a/jarvis-studio-gui/src-tauri/tauri-plugin-phone/android/src/main/java/OperatorCore.kt
@@ -622,6 +1000,89 @@ index 1d55613..59e7649 100644
        toolResults: [],
      };
    }
+diff --git a/jarvis-studio-gui/src/brain/schedule/routines.test.ts b/jarvis-studio-gui/src/brain/schedule/routines.test.ts
+index c8ed45c..e274084 100644
+--- a/jarvis-studio-gui/src/brain/schedule/routines.test.ts
++++ b/jarvis-studio-gui/src/brain/schedule/routines.test.ts
+@@ -362,22 +362,22 @@ describe("starter routines", () => {
+     return import("./routines");
+   };
+ 
+-  it("seeds movie night and bedtime once, and a removed starter stays removed", async () => {
++  it("seeds noche de cine and bedtime once, and a removed starter stays removed", async () => {
+     const m = await firstLaunch();
+-    expect(m.listRoutines().map((r) => r.name)).toEqual(["movie night", "bedtime"]);
+-    expect(m.removeRoutine("bedtime").ok).toBe(true);
+-    expect(m.listRoutines().map((r) => r.name)).toEqual(["movie night"]);
++    expect(m.listRoutines().map((r) => r.name)).toEqual(["noche de cine", "hora de dormir"]);
++    expect(m.removeRoutine("hora de dormir").ok).toBe(true);
++    expect(m.listRoutines().map((r) => r.name)).toEqual(["noche de cine"]);
+   });
+   it("never overwrites the user's own routine of the same name", async () => {
+     const m = await firstLaunch();
+-    expect(m.addRoutine({ name: "Movie Night", prompt: "mine" }).ok).toBe(true);
+-    const mine = m.listRoutines().filter((r) => r.name.toLowerCase() === "movie night");
++    expect(m.addRoutine({ name: "Noche de Cine", prompt: "mine" }).ok).toBe(true);
++    const mine = m.listRoutines().filter((r) => r.name.toLowerCase() === "noche de cine");
+     expect(mine).toHaveLength(1);
+     expect(mine[0].prompt).toBe("mine");
+   });
+   it("claiming a starter doesn't mutate the built-in definition", async () => {
+     const m = await firstLaunch();
+-    m.claimRoutine("movie night", at(20, 0));
++    m.claimRoutine("noche de cine", at(20, 0));
+     expect(m.STARTER_ROUTINES[0].lastRun).toBeUndefined();
+   });
+ });
+diff --git a/jarvis-studio-gui/src/brain/schedule/routines.ts b/jarvis-studio-gui/src/brain/schedule/routines.ts
+index 3db4acf..0980c39 100644
+--- a/jarvis-studio-gui/src/brain/schedule/routines.ts
++++ b/jarvis-studio-gui/src/brain/schedule/routines.ts
+@@ -80,17 +80,17 @@ export const CATCH_UP_MIN = 120;
+  *  model reports the skip instead of pretending. */
+ export const STARTER_ROUTINES: readonly Routine[] = [
+   {
+-    name: "movie night",
++    name: "noche de cine",
+     prompt:
+-      "If the TV is set up, open Netflix on the TV. If a PC is paired, set the PC's volume to 0. " +
+-      "Turn on Do Not Disturb on this phone. Say which steps you skipped because a device isn't set up.",
++      "Si la TV está configurada, abre Netflix en la TV. Si hay una PC vinculada, pon su volumen en 0. " +
++      "Activa No molestar en este teléfono. Di qué pasos omitiste porque falta configurar un equipo.",
+     days: "daily",
+   },
+   {
+-    name: "bedtime",
++    name: "hora de dormir",
+     prompt:
+-      "If the TV is set up, turn the TV off. If a PC is paired, lock the PC. " +
+-      "Turn on Do Not Disturb on this phone. Say which steps you skipped because a device isn't set up.",
++      "Si la TV está configurada, apágala. Si hay una PC vinculada, bloquéala. " +
++      "Activa No molestar en este teléfono. Di qué pasos omitiste porque falta configurar un equipo.",
+     days: "daily",
+   },
+ ];
+diff --git a/jarvis-studio-gui/src/brain/setupCheck.test.ts b/jarvis-studio-gui/src/brain/setupCheck.test.ts
+index 54d18c0..466f21c 100644
+--- a/jarvis-studio-gui/src/brain/setupCheck.test.ts
++++ b/jarvis-studio-gui/src/brain/setupCheck.test.ts
+@@ -64,7 +64,7 @@ describe("Check my setup", () => {
+       pcState: "unauthorized",
+       online: false,
+     });
+-    expect(report.summary).toBe("4 things need you.");
++    expect(report.summary).toBe("Hay 4 cosas pendientes.");
+     expect(report.items.slice(0, 4).map((i) => [i.id, i.fix?.action])).toEqual([
+       ["keys", "keys"],
+       ["network", "wifi"],
+@@ -76,6 +76,6 @@ describe("Check my setup", () => {
+   it("says when everything checks out", async () => {
+     native.health = healthy;
+     const report = await checkSetup({ sysInfo, pcState: "online", online: true });
+-    expect(report).toMatchObject({ fixes: 0, summary: "Everything checks out." });
++    expect(report).toMatchObject({ fixes: 0, summary: "Todo está en orden." });
+   });
+ });
 diff --git a/jarvis-studio-gui/src/components/AboutYou.jsx b/jarvis-studio-gui/src/components/AboutYou.jsx
 index 768a3c2..98656e9 100644
 --- a/jarvis-studio-gui/src/components/AboutYou.jsx
@@ -699,35 +1160,59 @@ index 768a3c2..98656e9 100644
          </div>
        </Group>
 diff --git a/jarvis-studio-gui/src/components/AgentActivity.jsx b/jarvis-studio-gui/src/components/AgentActivity.jsx
-index 090b2f2..3c55783 100644
+index 090b2f2..82ad981 100644
 --- a/jarvis-studio-gui/src/components/AgentActivity.jsx
 +++ b/jarvis-studio-gui/src/components/AgentActivity.jsx
-@@ -11,18 +11,18 @@ const STATUS = {
-   queued: { label: "queued", cls: "activity-pill--run" },
-   recovering: { label: "recovering…", cls: "activity-pill--run" },
-   planning: { label: "planning…", cls: "activity-pill--run" },
+@@ -7,23 +7,23 @@ import { taskDisplayState, TASK_LABELS } from "../hooks/workflowTasks";
+ import { toolPerformance } from "../brain/toolMetrics";
+ 
+ const STATUS = {
+-  accepted: { label: "accepted", cls: "activity-pill--run" },
+-  queued: { label: "queued", cls: "activity-pill--run" },
+-  recovering: { label: "recovering…", cls: "activity-pill--run" },
+-  planning: { label: "planning…", cls: "activity-pill--run" },
 -  policy_check: { label: "safety check…", cls: "activity-pill--run" },
-+  policy_check: { label: "revisión de seguridad…", cls: "activity-pill--run" },
-   executing: { label: "working…", cls: "activity-pill--run" },
-   verifying: { label: "checking…", cls: "activity-pill--run" },
+-  executing: { label: "working…", cls: "activity-pill--run" },
+-  verifying: { label: "checking…", cls: "activity-pill--run" },
 -  waiting_for_unlock: { label: "waiting for unlock", cls: "activity-pill--wait" },
 -  waiting_for_approval: { label: "approval needed", cls: "activity-pill--wait" },
 -  suspended: { label: "suspended safely", cls: "activity-pill--wait" },
+-  cancelling: { label: "stopping…", cls: "activity-pill--fail" },
+-  cancelled: { label: "cancelled", cls: "activity-pill--fail" },
+-  succeeded: { label: "verified ✓", cls: "activity-pill--ok" },
+-  running: { label: "running…", cls: "activity-pill--run" },
+-  done: { label: "done ✓", cls: "activity-pill--ok" },
+-  failed: { label: "failed ✕", cls: "activity-pill--fail" },
+-  stopped: { label: "stopped", cls: "activity-pill--fail" },
++  accepted: { label: "aceptada", cls: "activity-pill--run" },
++  queued: { label: "en cola", cls: "activity-pill--run" },
++  recovering: { label: "recuperando…", cls: "activity-pill--run" },
++  planning: { label: "planificando…", cls: "activity-pill--run" },
++  policy_check: { label: "revisión de seguridad…", cls: "activity-pill--run" },
++  executing: { label: "trabajando…", cls: "activity-pill--run" },
++  verifying: { label: "revisando…", cls: "activity-pill--run" },
 +  waiting_for_unlock: { label: "esperando el desbloqueo", cls: "activity-pill--wait" },
 +  waiting_for_approval: { label: "falta aprobación", cls: "activity-pill--wait" },
 +  suspended: { label: "suspendida de forma segura", cls: "activity-pill--wait" },
-   cancelling: { label: "stopping…", cls: "activity-pill--fail" },
-   cancelled: { label: "cancelled", cls: "activity-pill--fail" },
--  succeeded: { label: "verified ✓", cls: "activity-pill--ok" },
++  cancelling: { label: "deteniendo…", cls: "activity-pill--fail" },
++  cancelled: { label: "cancelada", cls: "activity-pill--fail" },
 +  succeeded: { label: "verificada ✓", cls: "activity-pill--ok" },
-   running: { label: "running…", cls: "activity-pill--run" },
--  done: { label: "done ✓", cls: "activity-pill--ok" },
--  failed: { label: "failed ✕", cls: "activity-pill--fail" },
++  running: { label: "en curso…", cls: "activity-pill--run" },
 +  done: { label: "lista ✓", cls: "activity-pill--ok" },
 +  failed: { label: "falló ✕", cls: "activity-pill--fail" },
-   stopped: { label: "stopped", cls: "activity-pill--fail" },
++  stopped: { label: "detenida", cls: "activity-pill--fail" },
  };
  
+ function taskIcon(task) {
+@@ -47,7 +47,7 @@ function planLines(plan) {
+   if (!Array.isArray(plan)) return [];
+   return plan.map((step, index) => {
+     if (typeof step === "string") return step;
+-    if (!step || typeof step !== "object") return `Step ${index + 1}`;
++    if (!step || typeof step !== "object") return `Paso ${index + 1}`;
+     return step.description || step.action || step.type || step.step_id || `Step ${index + 1}`;
+   });
+ }
 @@ -103,19 +103,19 @@ export default function AgentActivity({
  
    return (
@@ -751,7 +1236,42 @@ index 090b2f2..3c55783 100644
              </button>
            )}
          </div>
-@@ -150,9 +150,8 @@ export default function AgentActivity({
+@@ -125,34 +125,33 @@ export default function AgentActivity({
+         {(performance.tasks > 0 || timings.length > 0) && (
+           <details className="activity-notice">
+             <summary>
+-              Tool performance · {performance.verified}/{performance.tasks} tasks verified
++              Rendimiento · tareas verificadas: {performance.verified}/{performance.tasks}
+             </summary>
+-            {timings.length > 0 && <p>Recent requests, newest first:</p>}
++            {timings.length > 0 && <p>Pedidos recientes, primero los nuevos:</p>}
+             {[...timings].reverse().map((line, i) => (
+               <p key={i}>{line}</p>
+             ))}
+             <p>
+-              Choosing: {performance.choosing_ms} ms · Executing: {performance.executing_ms} ms ·
+-              Verifying: {performance.verifying_ms} ms
++              Elegir: {performance.choosing_ms} ms · Ejecutar: {performance.executing_ms} ms ·
++              Verificar: {performance.verifying_ms} ms
+             </p>
+             <p>
+-              {performance.invalid}/{performance.proposed} proposed calls invalid ·{" "}
+-              {performance.duplicates} duplicate actions prevented
++              Llamadas no válidas: {performance.invalid}/{performance.proposed} ·{" "}
++              acciones duplicadas evitadas: {performance.duplicates}
+             </p>
+             <p>
+-              {performance.requests} model requests · {performance.fallbacks} fallback replies ·{" "}
+-              {performance.hedges} hedges
++              Pedidos al modelo: {performance.requests} · respuestas de respaldo: {performance.fallbacks} ·{" "}
++              en paralelo: {performance.hedges}
+             </p>
+             <p>
+-              Measured tasks in this list. Execution time sums tool durations, including overlapping
+-              reads. Tool-selection accuracy requires labelled evaluations.
++              Tareas medidas de esta lista. El tiempo de ejecución suma lo que tarda cada herramienta,
++              incluidas las lecturas simultáneas.
+             </p>
            </details>
          )}
          {ordered.length === 0 ? (
@@ -772,22 +1292,26 @@ index 090b2f2..3c55783 100644
                      <span className={`activity-pill ${status.cls}`}>
                        {TASK_LABELS[displayState]}
                      </span>
-@@ -178,7 +177,7 @@ export default function AgentActivity({
+@@ -176,9 +175,9 @@ export default function AgentActivity({
+                       <button
+                         className="activity-task-stop"
                          onClick={() => onStopTask(task.id)}
-                         aria-label={`Stop ${task.goal || "task"}`}
+-                        aria-label={`Stop ${task.goal || "task"}`}
++                        aria-label={`Detener ${task.goal || "tarea"}`}
                        >
 -                        Stop
 +                        Detener
                        </button>
                      )}
                    </div>
-@@ -187,17 +186,17 @@ export default function AgentActivity({
+@@ -187,18 +186,18 @@ export default function AgentActivity({
                      <span>
                        {task.deviceLabel ||
                          (task.source === "phone" || task.kind === "phone"
 -                          ? "On this phone"
+-                          : "Windows host")}
 +                          ? "En este teléfono"
-                           : "Windows host")}
++                          : "PC con Windows")}
                      </span>
                      {updated && (
                        <time dateTime={updated.toISOString()}>
@@ -798,12 +1322,22 @@ index 090b2f2..3c55783 100644
                      {Number.isFinite(Number(task.currentStep)) && Number(task.currentStep) > 0 && (
                        <span>
 -                        Step {task.currentStep}
+-                        {plan.length ? ` of ${plan.length}` : ""}
 +                        Paso {task.currentStep}
-                         {plan.length ? ` of ${plan.length}` : ""}
++                        {plan.length ? ` de ${plan.length}` : ""}
                        </span>
                      )}
-@@ -212,7 +211,7 @@ export default function AgentActivity({
-                   {task.retryInfo && <div className="activity-notice">Retry: {task.retryInfo}</div>}
+                     {task.risk && <span>{task.risk}</span>}
+@@ -206,13 +205,13 @@ export default function AgentActivity({
+ 
+                   {task.recoveryInfo && (
+                     <div className="activity-notice activity-notice--recovery">
+-                      Recovery: {task.recoveryInfo}
++                      Recuperación: {task.recoveryInfo}
+                     </div>
+                   )}
+-                  {task.retryInfo && <div className="activity-notice">Retry: {task.retryInfo}</div>}
++                  {task.retryInfo && <div className="activity-notice">Reintento: {task.retryInfo}</div>}
                    {task.completed?.length > 0 && (
                      <div className="activity-notice">
 -                      <strong>Completed</strong>
@@ -847,7 +1381,7 @@ index 090b2f2..3c55783 100644
                      </button>
                    )}
                    {reports[task.id] && (
-@@ -265,27 +264,27 @@ export default function AgentActivity({
+@@ -265,30 +264,30 @@ export default function AgentActivity({
                    )}
                    {["needs_you", "partial"].includes(displayState) && onReview && (
                      <button className="activity-clear" onClick={() => onReview(task)}>
@@ -881,7 +1415,11 @@ index 090b2f2..3c55783 100644
 +                        <div>Vence: {approvalExpiry(task.approval.expiresAt)}</div>
                        )}
                        <div className="activity-approval-note">
-                         Display only — approve this exact action on the trusted host.
+-                        Display only — approve this exact action on the trusted host.
++                        Solo informativo: aprueba esta acción en el equipo de confianza.
+                       </div>
+                     </div>
+                   )}
 @@ -306,7 +305,7 @@ export default function AgentActivity({
                      </div>
                    )}
@@ -928,6 +1466,15 @@ index 090b2f2..3c55783 100644
          </div>
  
          {zoom && (
+@@ -398,7 +396,7 @@ export default function AgentActivity({
+                 event.stopPropagation();
+                 setZoom(null);
+               }}
+-              aria-label="Close evidence preview"
++              aria-label="Cerrar la vista de evidencia"
+             >
+               ✕
+             </button>
 diff --git a/jarvis-studio-gui/src/components/AgentActivity.test.jsx b/jarvis-studio-gui/src/components/AgentActivity.test.jsx
 index b721526..338f684 100644
 --- a/jarvis-studio-gui/src/components/AgentActivity.test.jsx
@@ -4416,9 +4963,18 @@ index 28755c2..bd82f0a 100644
    await act(async () => view.unmount());
  });
 diff --git a/jarvis-studio-gui/src/components/SetupCheck.jsx b/jarvis-studio-gui/src/components/SetupCheck.jsx
-index 7ad1733..0fb1379 100644
+index 7ad1733..88e8e66 100644
 --- a/jarvis-studio-gui/src/components/SetupCheck.jsx
 +++ b/jarvis-studio-gui/src/components/SetupCheck.jsx
+@@ -9,7 +9,7 @@ import { Group } from "./Sheet";
+ import Icon from "./Icon";
+ 
+ const LAMP = { fix: "sp-lamp--warn", unknown: "", ok: "sp-lamp--on" };
+-const WORD = { fix: "Needs you", unknown: "Not checked", ok: "OK" };
++const WORD = { fix: "Pendiente", unknown: "Sin revisar", ok: "Bien" };
+ 
+ export default function SetupCheck({ sysInfo, pcState, onNavigate, onPair, onTest }) {
+   const [report, setReport] = useState(null);
 @@ -55,12 +55,12 @@ export default function SetupCheck({ sysInfo, pcState, onNavigate, onPair, onTes
    };
  
@@ -4439,7 +4995,7 @@ index 7ad1733..0fb1379 100644
            disabled={running}
          >
 -          {running ? "Checking…" : report ? "Check again" : "Check my setup"}
-+          {running ? "Revisando…" : report ? "Check again" : "Revisar mi configuración"}
++          {running ? "Revisando…" : report ? "Revisar de nuevo" : "Revisar mi configuración"}
          </button>
        </div>
        {report?.items.map((it) => (
@@ -5010,6 +5566,87 @@ index 89209d9..2e759ea 100644
        hands_free: stored.handsFree === true,
        auto_switch_models: stored.autoSwitchModels !== false,
        tts: "android",
+diff --git a/jarvis-studio-gui/src/hooks/workflowTasks.test.ts b/jarvis-studio-gui/src/hooks/workflowTasks.test.ts
+index 5ae6250..1e261d0 100644
+--- a/jarvis-studio-gui/src/hooks/workflowTasks.test.ts
++++ b/jarvis-studio-gui/src/hooks/workflowTasks.test.ts
+@@ -34,7 +34,7 @@ describe("conversation task cards", () => {
+       status: "partial",
+       completed: ["Sources read"],
+       remaining: ["PC unavailable"],
+-      deviceLabel: "This phone · Windows steps",
++      deviceLabel: "Este teléfono · pasos en Windows",
+     });
+   });
+   it("requires reconciliation for uncertain effects even after STOP", () => {
+@@ -45,7 +45,7 @@ describe("conversation task cards", () => {
+       }),
+     );
+     expect(taskDisplayState(card)).toBe("needs_you");
+-    expect(card.remaining.join()).toMatch(/Check.*executing device/);
++    expect(card.remaining.join()).toMatch(/Revisa.*equipo que la ejecutó/);
+   });
+   it("keeps legacy states readable and does not label unknown recovery as running", () => {
+     expect(taskDisplayState({ status: "succeeded" })).toBe("completed");
+diff --git a/jarvis-studio-gui/src/hooks/workflowTasks.ts b/jarvis-studio-gui/src/hooks/workflowTasks.ts
+index 77330b9..f372b3f 100644
+--- a/jarvis-studio-gui/src/hooks/workflowTasks.ts
++++ b/jarvis-studio-gui/src/hooks/workflowTasks.ts
+@@ -4,13 +4,13 @@ import { recoveryFacts } from "../brain/recovery";
+ export type TaskDisplayState =
+   "queued" | "running" | "needs_you" | "completed" | "partial" | "failed" | "cancelled";
+ export const TASK_LABELS: Record<TaskDisplayState, string> = {
+-  queued: "Queued",
+-  running: "Running",
+-  needs_you: "Needs you",
+-  completed: "Completed",
+-  partial: "Partially completed",
+-  failed: "Failed",
+-  cancelled: "Cancelled",
++  queued: "En cola",
++  running: "En curso",
++  needs_you: "Te necesita",
++  completed: "Completada",
++  partial: "Completada en parte",
++  failed: "Falló",
++  cancelled: "Cancelada",
+ };
+ 
+ export function taskDisplayState(task: {
+@@ -50,8 +50,8 @@ export function workflowTask(run: Workflow) {
+       ...(run.completion?.remaining ?? []),
+       ...run.results.filter((r) => !r.ok).map((r) => r.summary),
+       ...(run.pending
+-        ? [run.pending.effect === false ? "A read was interrupted; check saved work before continuing."
+-          : "Check the recorded action with its executing device before another attempt."]
++        ? [run.pending.effect === false ? "Se interrumpió una lectura; revisa lo guardado antes de continuar."
++          : "Revisa la acción en el equipo que la ejecutó antes de volver a intentar."]
+         : []),
+     ]),
+   ];
+@@ -69,11 +69,11 @@ export function workflowTask(run: Workflow) {
+     workflowId: run.id,
+     source: "workflow",
+     kind: "workflow",
+-    goal: run.objective,
++    goal: run.objective === "routine" ? "Rutina" : run.objective,
+     status,
+     state: status,
+     updatedAt: run.updated,
+-    deviceLabel: delegated ? "This phone · Windows steps" : "On this phone",
++    deviceLabel: delegated ? "Este teléfono · pasos en Windows" : "En este teléfono",
+     completed,
+     uncertain,
+     hasWork: run.plan.length > 0 || !!run.pending,
+@@ -88,7 +88,7 @@ export function workflowTask(run: Workflow) {
+     summary: run.reason || run.completion?.completed.join("; ") || "",
+     recoveryInfo:
+       status === "suspended" || status === "partial"
+-        ? "Review the saved results and check pending actions. No step is automatically repeated."
++        ? "Revisa los resultados guardados y las acciones pendientes. Ningún paso se repite solo."
+         : "",
+     metrics: run.metrics,
+   };
 diff --git a/jarvis-studio-gui/src/hud/HeaderTools.jsx b/jarvis-studio-gui/src/hud/HeaderTools.jsx
 index 9901ab6..c69d1b8 100644
 --- a/jarvis-studio-gui/src/hud/HeaderTools.jsx
