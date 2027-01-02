@@ -6,7 +6,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: git apply jarvis-espanol.patch jarvis-correcciones.patch jarvis-gestos.patch jarvis-mascota.patch   
+      - run: git apply jarvis-espanol.patch jarvis-correcciones.patch jarvis-gestos.patch jarvis-mascota.patch
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -20,11 +20,19 @@ jobs:
       - name: Install packages
         working-directory: jarvis-studio-gui
         run: npm ci
+      - name: Preparar firma
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_B64" && test -n "$KEYSTORE_PASSWORD" || { echo "Faltan los secretos"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/jarvis.keystore"
+          printf 'keyAlias=jarvis\npassword=%s\nstoreFile=%s\n' "$KEYSTORE_PASSWORD" "$RUNNER_TEMP/jarvis.keystore" > jarvis-studio-gui/src-tauri/gen/android/keystore.properties
       - name: Build APK
         working-directory: jarvis-studio-gui
         env:
           NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
-        run: npx tauri android build --debug --apk --target aarch64
+        run: npx tauri android build --apk --target aarch64
       - uses: actions/upload-artifact@v4
         with:
           name: jarvis-apk
