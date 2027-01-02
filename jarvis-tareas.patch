@@ -1,0 +1,123 @@
+diff --git a/jarvis-studio-gui/src/components/AgentActivity.jsx b/jarvis-studio-gui/src/components/AgentActivity.jsx
+index 82ad981..775c910 100644
+--- a/jarvis-studio-gui/src/components/AgentActivity.jsx
++++ b/jarvis-studio-gui/src/components/AgentActivity.jsx
+@@ -1,4 +1,5 @@
+ import { useState } from "react";
++import { es } from "./tareasEs";
+ import StateMessage from "./StateMessage";
+ import ModalPanel from "./ModalPanel";
+ import { stepIcon } from "../hooks/agentActivity";
+@@ -205,7 +206,7 @@ export default function AgentActivity({
+ 
+                   {task.recoveryInfo && (
+                     <div className="activity-notice activity-notice--recovery">
+-                      Recuperación: {task.recoveryInfo}
++                      Recuperación: {es(task.recoveryInfo)}
+                     </div>
+                   )}
+                   {task.retryInfo && <div className="activity-notice">Reintento: {task.retryInfo}</div>}
+@@ -214,7 +215,7 @@ export default function AgentActivity({
+                       <strong>Completado</strong>
+                       <ul>
+                         {task.completed.map((line, i) => (
+-                          <li key={i}>{line}</li>
++                          <li key={i}>{es(line)}</li>
+                         ))}
+                       </ul>
+                     </div>
+@@ -224,7 +225,7 @@ export default function AgentActivity({
+                       <strong>Incierto</strong>
+                       <ul>
+                         {task.uncertain.map((line, i) => (
+-                          <li key={i}>{line}</li>
++                          <li key={i}>{es(line)}</li>
+                         ))}
+                       </ul>
+                     </div>
+@@ -234,7 +235,7 @@ export default function AgentActivity({
+                       <strong>Pendiente</strong>
+                       <ul>
+                         {task.remaining.map((line, i) => (
+-                          <li key={i}>{line}</li>
++                          <li key={i}>{es(line)}</li>
+                         ))}
+                       </ul>
+                     </div>
+@@ -259,7 +260,7 @@ export default function AgentActivity({
+                   )}
+                   {reports[task.id] && (
+                     <div className="activity-notice" role="status">
+-                      {reports[task.id].reason}
++                      {es(reports[task.id].reason)}
+                     </div>
+                   )}
+                   {["needs_you", "partial"].includes(displayState) && onReview && (
+@@ -269,7 +270,7 @@ export default function AgentActivity({
+                   )}
+                   {task.waitingReason && (
+                     <div className="activity-notice activity-notice--waiting">
+-                      Esperando: {task.waitingReason}
++                      Esperando: {es(task.waitingReason)}
+                     </div>
+                   )}
+ 
+@@ -320,7 +321,7 @@ export default function AgentActivity({
+                   )}
+ 
+                   {task.summary && task.status !== "running" && (
+-                    <div className="activity-summary">{task.summary}</div>
++                    <div className="activity-summary">{es(task.summary)}</div>
+                   )}
+                   {/* The receipt is a 64-hex digest: proof, but noise to read. Say what
+                       it means and keep it one tap away. Only the phone's `verified` flag
+@@ -354,7 +355,7 @@ export default function AgentActivity({
+                           className={`activity-step${item.ok === false ? " activity-step--fail" : ""}`}
+                         >
+                           <span className="activity-step-ico">{stepIcon(item)}</span>
+-                          <span className="activity-step-txt">{item.line}</span>
++                          <span className="activity-step-txt">{es(item.line)}</span>
+                         </div>
+                       ),
+                     )}
+diff --git a/jarvis-studio-gui/src/components/tareasEs.js b/jarvis-studio-gui/src/components/tareasEs.js
+new file mode 100644
+index 0000000..c141d7e
+--- /dev/null
++++ b/jarvis-studio-gui/src/components/tareasEs.js
+@@ -0,0 +1,35 @@
++// Traduce al español, solo al mostrarlos, los avisos fijos que ve "Tareas".
++// No cambia lo guardado ni los textos que usa la lógica de la app.
++const REGLAS = [
++  [/Execution interrupted\. Inspect completed and pending work before retrying\./g, "La ejecución se interrumpió. Revisa lo completado y lo pendiente antes de reintentar."],
++  [/I can't control your phone yet, sir — I don't have Accessibility access, so I can't see or touch the screen, and I haven't done anything\. Turn on “JARVIS” in Settings ▸ Accessibility ▸ Installed apps, then ask me again\./g,
++    "Todavía no puedo controlar tu teléfono, señor: sin el permiso de Accesibilidad no puedo ver ni tocar la pantalla, y no he hecho nada. Activa “JARVIS” en Ajustes ▸ Accesibilidad ▸ Apps instaladas y pídemelo otra vez."],
++  [/I can't control your phone right now, sir, and I haven't done anything\. JARVIS's Accessibility switch is on, but Android has stopped the service \(it does that after the app crashes or is force-stopped\)\. Turn “JARVIS” off and on again in Settings ▸ Accessibility ▸ Installed apps, then ask me again\./g,
++    "Ahora no puedo controlar tu teléfono, señor, y no he hecho nada. La Accesibilidad está activada, pero Android detuvo el servicio. Apaga y vuelve a activar “JARVIS” en Ajustes ▸ Accesibilidad ▸ Apps instaladas y pídemelo otra vez."],
++  [/That app isn't installed\./g, "Esa aplicación no está instalada."],
++  [/([\w .+-]+?) isn't installed\./g, "$1 no está instalado."],
++  [/Flashlight on\./g, "Linterna encendida."],
++  [/Flashlight off\./g, "Linterna apagada."],
++  [/Android didn't confirm the flashlight turned (on|off)\./g, "Android no confirmó el cambio de la linterna."],
++  [/The camera is in use, so I can't switch the flashlight (on|off)\./g, "La cámara está en uso y no puedo cambiar la linterna."],
++  [/Media muted\./g, "Sonido multimedia silenciado."],
++  [/Media volume is (?:now )?(\d+)%\./g, "El volumen multimedia está en $1%."],
++  [/Brightness set to (\d+)%\./g, "Brillo al $1%."],
++  [/Screen locked\./g, "Pantalla bloqueada."],
++  [/Calling (.+?)\./g, "Llamando a $1."],
++  [/Now playing: /g, "Sonando: "],
++  [/Nothing is playing on the phone\./g, "No hay nada sonando en el teléfono."],
++  [/WhatsApp wouldn't open\./g, "No se pudo abrir WhatsApp."],
++  [/I need permission to place calls\. Allow Phone for JARVIS, then ask again\./g, "Necesito permiso para llamar. Permite Teléfono a JARVIS y vuelve a pedirlo."],
++  [/I need permission to send texts\. Allow SMS for JARVIS, then ask again\./g, "Necesito permiso para enviar SMS. Permite SMS a JARVIS y vuelve a pedirlo."],
++  [/Turn on notification access for JARVIS so I can see what's playing\./g, "Activa el acceso a notificaciones para JARVIS para ver qué está sonando."],
++  [/The phone is locked, so /g, "El teléfono está bloqueado; "],
++  [/Nothing was sent\./g, "No se envió nada."],
++  [/No call was made\./g, "No se hizo ninguna llamada."],
++  [/^Stopped\b\.?/g, "Detenido."],
++];
++
++export function es(texto) {
++  if (typeof texto !== "string") return texto;
++  return REGLAS.reduce((t, [r, v]) => t.replace(r, v), texto);
++}
